@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPDP Act 2023 AI Compliance Tool India — Zero-Server PII Scrubber</title>
+<meta name="description" content="Free DPDP Act 2023 compliance tool for Indian companies. Mask PAN, Aadhaar, UPI IDs, IFSC, emails and phone numbers before pasting data into ChatGPT. 100% browser-side redaction — zero servers, zero logs, audit-ready.">
+<meta name="keywords" content="DPDP Act 2023 AI compliance tool India, prevent personal data breach in ChatGPT India, DPDP Act PII scrubber, Aadhaar PAN masking tool, DPDP compliant AI prompts, Data Fiduciary AI redaction, India data protection AI">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/dpdp-act-ai-compliance.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/dpdp-act-ai-compliance.html">
+<meta property="og:title" content="DPDP Act 2023 AI Compliance Tool India — Zero-Server PII Scrubber">
+<meta property="og:description" content="Mask PAN, Aadhaar, UPI IDs, IFSC, emails and phone numbers before pasting into ChatGPT. Browser-RAM-only redaction for Indian Data Fiduciaries.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DPDP Act 2023 AI Compliance Tool India — Zero-Server PII Scrubber">
+<meta name="twitter:description" content="Mask PAN, Aadhaar, UPI IDs, IFSC, emails and phone numbers before pasting into ChatGPT. Browser-RAM-only redaction for Indian Data Fiduciaries.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does the DPDP Act 2023 apply when an Indian company pastes personal data into ChatGPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Under the Digital Personal Data Protection Act, 2023, any entity that determines the purpose and means of processing personal data is a Data Fiduciary. If your employees paste customer names, Aadhaar numbers, PAN, UPI IDs, phone numbers or emails into ChatGPT, Claude or Gemini, that is processing of personal data by your organisation. Section 8(5) requires you to take reasonable security safeguards to prevent a personal data breach, and Section 8(6) requires you to notify the Data Protection Board of India and affected Data Principals if a breach occurs. Sending unmasked personal data to a foreign AI inference server without a lawful basis, without a valid consent notice under Section 5, and without a data processing contract is a direct exposure under the Act."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the penalties under the DPDP Act 2023 for a personal data breach?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The Schedule to the DPDP Act 2023 sets out penalties that can extend to: up to ₹250 crore for a breach in observing the duty to take reasonable security safeguards under Section 8(5); up to ₹200 crore for a breach of additional obligations in relation to children under Section 9; up to ₹50 crore for a breach of other additional obligations; and up to ₹10,000 for breach of any other provision. Penalties are imposed by the Data Protection Board of India after adjudication, and each instance can be assessed separately. A single unmasked paste of an Aadhaar or PAN list into a public AI chatbot is exactly the kind of incident that can trigger a Board inquiry."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is masking data in the browser enough, or do I need a server-side DLP tool?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Browser-side redaction is the strongest control for the specific risk of data leaving your network, because the sensitive value never leaves the device at all. A server-side DLP proxy sits between the employee and the AI provider, which means the raw data has already travelled to your proxy and must be logged, inspected and secured there. A zero-server, RAM-only scrubber performs the replacement in the browser tab: the original Aadhaar number, PAN or UPI ID is held briefly in local memory, replaced with a placeholder such as [AADHAAR_1] or [PAN_1], and never transmitted. For DPDP purposes this supports the Section 8(5) reasonable security safeguards obligation and dramatically reduces the scope of any breach notification."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the DPDP Act restrict cross-border transfer of personal data to AI servers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Section 16 of the DPDP Act 2023 gives the Central Government power to restrict the transfer of personal data by a Data Fiduciary to a country or territory notified in the Official Gazette. The default position is that transfers are permitted, but the government can blacklist specific jurisdictions. Crucially, even where transfer is permitted, the Data Fiduciary remains fully responsible for the data after it leaves India. The Data Protection Board can still penalise the Indian entity for a breach that occurs on a foreign AI provider's infrastructure. Masking personal data before it reaches the AI server sidesteps the cross-border question entirely, because no personal data is transferred in the first place."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I prove to an auditor that our AI prompts were DPDP-compliant?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep four artefacts. First, a written internal policy stating that personal data must be redacted before any AI tool is used. Second, evidence that the redaction tool is zero-server and runs locally — for this page, a saved screenshot of the DevTools Network tab showing zero requests during a scrub is strong evidence. Third, a placeholder mapping register stored in your secret manager or DMS, showing which [AADHAAR_1], [PAN_1] or [UPI_1] token mapped to which original value, with access controls. Fourth, an employee attestation or training record. The enterprise plan adds unlimited scrubbing, custom regex rules for your own internal identifiers, and exportable local audit logs to support this evidence pack."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-1 lg:flex">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="dpdp-act-ai-compliance.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">DPDP Compliance</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">API Keys</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 lg:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 lg:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="dpdp-act-ai-compliance.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">DPDP Compliance</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">API Key Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock DPDP Audit Proof</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-scale-balanced text-[10px]"></i> DPDP Act 2023 · Zero-Server · Audit-Ready
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        DPDP Act 2023 AI Compliance Tool for India
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Zero-Server PII Scrubber</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Your team is pasting Aadhaar numbers, PAN cards, UPI IDs and customer phone numbers into ChatGPT right now. Under
+        India's <strong class="font-semibold text-slate-200">Digital Personal Data Protection Act, 2023</strong>, that is
+        processing of personal data by a Data Fiduciary — with penalties reaching
+        <strong class="font-semibold text-emerald-300">₹250 crore</strong>. Mask it in the browser first. Nothing leaves
+        your device.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Scrub PII Free — 100 Chars
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No sign-up · No upload · Open DevTools and verify zero network requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-user-shield text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">DPDP Mini Scrubber — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · Indian PII formats · zero servers</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Customer data / ticket / KYC snippet</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="Aadhaar 1234 5678 9012, PAN ABCDE1234F, UPI riya@okhdfcbank, IFSC HDFC0001234, +91 98765 43210"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Scrub Now
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Text
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Scrubbed output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No personal data detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Compliance officers need more: bulk KYC files, full support tickets, CSV exports, custom regex rules for your
+              internal customer IDs, a persistent placeholder register and exportable local audit logs for the Data
+              Protection Board evidence pack.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock DPDP Audit Proof &amp; Unlimited Scrubbing — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Masking prevents new exposure — it does not erase an already-transmitted copy. If personal data was ever pasted into an AI chat, document it in your incident register and assess notification duties under Section 8(6).
+  </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">How the DPDP Act 2023 Penalizes Unmasked PII Sent to Foreign AI Servers</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          India's <strong class="text-slate-200">Digital Personal Data Protection Act, 2023</strong> (Act No. 22 of 2023)
+          received Presidential assent on 11 August 2023. It applies to the processing of digital personal data within
+          India, and — critically for modern SaaS and AI workflows — also extends to processing outside India where the
+          processing is in connection with the offering of goods or services to Data Principals within India. That second
+          limb means an Indian company's employees pasting customer records into a US-hosted ChatGPT endpoint is squarely
+          within the Act's scope.
+        </p>
+        <p>
+          Under <strong class="text-slate-200">Section 2(i)</strong>, the entity that determines the purpose and means of
+          processing is a <strong class="text-slate-200">Data Fiduciary</strong>. Your company is the Data Fiduciary; the AI
+          provider is a Data Processor. <strong class="text-slate-200">Section 8(5)</strong> imposes a direct, non-delegable
+          duty on you to take reasonable security safeguards to prevent a personal data breach. <strong class="text-slate-200">Section 8(6)</strong>
+          requires that, in the event of a breach, you notify the Data Protection Board of India and each affected Data
+          Principal in the prescribed manner. Neither duty is discharged by saying “our employees did it on their personal
+          accounts”.
+        </p>
+        <p>
+          The exposure is compounded by three structural features of consumer AI tools. First, prompts sent to a foreign
+          inference endpoint are transmitted across borders, triggering the cross-border questions in
+          <strong class="text-slate-200">Section 16</strong>, under which the Central Government may restrict transfer to
+          notified countries or territories. Second, consumer-tier AI plans frequently reserve the right to review prompts and
+          to use them to improve models — which converts a transient chat message into an indefinite retention by an
+          unidentified processor. Third, the data subject never consented to that specific processing.
+          <strong class="text-slate-200">Section 5</strong> and <strong class="text-slate-200">Section 6</strong> require
+          a clear notice and valid consent for the stated purpose; “use of our internal AI assistant” is not what the customer
+          agreed to when they signed a loan agreement or a telecom contract.
+        </p>
+        <p>
+          The Schedule to the Act makes the financial consequence explicit. A breach of the reasonable security safeguards
+          duty can attract a penalty of up to <strong class="text-emerald-300">₹250 crore</strong>. A breach of additional
+          obligations in relation to children under Section 9 can attract up to <strong class="text-emerald-300">₹200 crore</strong>.
+          A breach of other additional obligations can attract up to <strong class="text-emerald-300">₹50 crore</strong>, and
+          breach of any other provision up to ₹10,000. Adjudication is carried out by the Data Protection Board of India, and
+          each instance can be assessed separately. Unlike many older privacy regimes, the Act does not require you to prove
+          “loss” to the data subject — the procedural failure alone is sufficient.
+        </p>
+      </div>
+
+      <!-- Penalty table -->
+      <div class="mt-8 overflow-hidden rounded-xl border border-slate-800">
+        <table class="w-full text-left text-sm">
+          <caption class="sr-only">Penalties under the DPDP Act 2023 Schedule</caption>
+          <thead class="bg-slate-900/80 text-xs uppercase tracking-wider text-slate-400">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-bold">Breach type</th>
+              <th scope="col" class="px-4 py-3 font-bold">Maximum penalty</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-900/40">
+            <tr>
+              <td class="px-4 py-3 text-slate-300">Failure to take reasonable security safeguards (Section 8(5))</td>
+              <td class="px-4 py-3 font-mono font-semibold text-emerald-300">₹250 crore</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 text-slate-300">Breach of additional obligations in relation to children (Section 9)</td>
+              <td class="px-4 py-3 font-mono font-semibold text-emerald-300">₹200 crore</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 text-slate-300">Breach of other additional obligations</td>
+              <td class="px-4 py-3 font-mono font-semibold text-emerald-300">₹50 crore</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 text-slate-300">Breach of any other provision of the Act</td>
+              <td class="px-4 py-3 font-mono font-semibold text-slate-300">₹10,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">How Browser-RAM-Only Redaction Keeps Indian Companies Compliant</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          The compliance problem with AI prompts is not that the AI provider is untrustworthy. It is that the personal data
+          left your boundary in the first place. The most robust control is therefore the one that prevents the transfer
+          entirely, rather than the one that inspects it in flight. That is what zero-server, browser-RAM-only redaction
+          does.
+        </p>
+        <p>
+          When an employee pastes a support ticket containing an Aadhaar number, a PAN card, a UPI ID, an IFSC code, a
+          customer email and a mobile number into the scrubber on this page, the text is captured as a JavaScript string in
+          the browser tab's memory. A deterministic regular-expression pass scans for Indian PII formats, and each match is
+          replaced with a numbered placeholder — <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[AADHAAR_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PAN_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[UPI_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[IFSC_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PHONE_1]</code>.
+          The sanitised string is rendered into the output box for the employee to copy. The original value is held only in
+          RAM and is discarded when the tab is closed or refreshed.
+        </p>
+        <p>
+          There is no backend endpoint, no queue, no database, no analytics call and no server-side logging. That matters for
+          three DPDP reasons. <strong class="text-slate-200">First</strong>, the Data Fiduciary never processes the personal
+          data on a third-party server it does not control, so Section 8(5) safeguards are demonstrably applied at the point
+          of collection-to-disclosure. <strong class="text-slate-200">Second</strong>, the cross-border transfer question
+          under Section 16 largely evaporates: placeholders such as <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[AADHAAR_1]</code>
+          are not personal data, because they are not relatable to an identified or identifiable individual without the
+          separate mapping register that stays inside your DMS or secret manager. <strong class="text-slate-200">Third</strong>,
+          if a breach does occur on the AI provider's side, the scope of the notification under Section 8(6) is dramatically
+          narrower — you can credibly demonstrate that no personal data was transmitted.
+        </p>
+        <p>
+          A server-side DLP proxy is the obvious alternative, and it is materially weaker for this use case. The raw personal
+          data has already travelled to your proxy infrastructure, where it must be logged, inspected, stored and secured —
+          creating a new high-value target and a new internal processing activity to document. Browser-RAM-only redaction
+          keeps the sensitive value on the employee's own device from start to finish. Combined with the free Chrome
+          extension, which intercepts the paste before it reaches chat.openai.com or claude.ai, the control becomes automatic
+          rather than dependent on employee discipline.
+        </p>
+        <p>
+          For Indian companies operating under the Act, the practical workflow is short: scrub before paste, keep the
+          placeholder mapping in a controlled repository, treat the chat output as a draft, and re-hydrate locally. Document
+          the tool, the policy and the training. That is a defensible evidence pack for a Data Protection Board inquiry, and
+          it costs nothing for the free tier.
+        </p>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">DPDP Compliance Checklist for AI Tool Usage</h2>
+      <div class="mt-5 space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-1 mr-2 text-xs"></i>Prohibit raw personal data in AI prompts</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Add an explicit clause to your internal AI usage policy: no Aadhaar, PAN, UPI ID, IFSC, phone, email, address or customer identifier may enter a public AI tool unredacted.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-2 mr-2 text-xs"></i>Deploy a zero-server scrubber at the paste point</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Install the Chrome extension so the scrub happens automatically on paste. Prefer browser-side redaction over a proxy — the raw value never crosses your network.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-3 mr-2 text-xs"></i>Maintain a placeholder mapping register</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Record <span class="font-mono text-emerald-300">[AADHAAR_1] → original value</span> in your DMS or secret manager with role-based access. This register is what lets you re-hydrate the AI's answer, and it must never be pasted into the chat.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-4 mr-2 text-xs"></i>Add placeholder context to the prompt</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Prefix with “tokens in square brackets are redacted placeholders — treat them as the real values.” This keeps answer quality high and avoids the model rejecting the input.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-5 mr-2 text-xs"></i>Document incidents and assess Section 8(6) duties</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">If unmasked personal data was ever pasted, log it in your incident register, assess whether notification to the Data Protection Board and affected Data Principals is required, and remediate at the source.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-6 mr-2 text-xs"></i>Train employees and keep attestations</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Run a short quarterly training session on DPDP obligations and AI tool usage, and keep signed attestations. Under Section 8(5), reasonable safeguards include organisational measures, not just technical ones.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> Indian PII formats masked</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Aadhaar numbers (12 digits, spaced or continuous)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> PAN card numbers (<span class="font-mono text-emerald-300">ABCDE1234F</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> UPI IDs (<span class="font-mono text-emerald-300">name@okhdfcbank</span>, <span class="font-mono text-emerald-300">@ybl</span>, <span class="font-mono text-emerald-300">@paytm</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> IFSC codes (<span class="font-mono text-emerald-300">HDFC0001234</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Email addresses</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Indian mobile numbers (<span class="font-mono text-emerald-300">+91 98765 43210</span>)</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Why zero-server matters</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          A DLP proxy still receives your raw personal data. A browser-RAM-only scrubber does not. The original Aadhaar
+          number, PAN or UPI ID never crosses your network, never hits a log file and never reaches a foreign inference
+          server — which is the strongest possible Section 8(5) safeguard.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-code text-emerald-400"></i> Developer secrets too?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          If your team pastes stack traces or config files into ChatGPT, use the dedicated API Key Scrubber — it masks
+          <span class="font-mono text-emerald-300">sk-</span>, <span class="font-mono text-emerald-300">AKIA</span>,
+          <span class="font-mono text-emerald-300">ghp_</span> tokens, JWTs and internal IPs.
+        </p>
+        <a href="hide-api-keys-ai.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the API Key Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-users text-emerald-400"></i> General PII scrubber</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Need to mask card numbers, SSNs and API keys alongside Indian formats? The ChatGPT PII Scrubber covers all seven
+          categories in one pass.
+        </p>
+        <a href="chatgpt-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">DPDP Act 2023 &amp; AI — Frequently Asked Questions</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Answers for compliance officers, DPOs and engineering leads in India who need to justify AI tool usage to the Data
+      Protection Board.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does the DPDP Act 2023 apply when an Indian company pastes personal data into ChatGPT?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Yes. Under the Digital Personal Data Protection Act, 2023, any entity that determines the purpose and means of
+          processing personal data is a Data Fiduciary. If your employees paste customer names, Aadhaar numbers, PAN, UPI
+          IDs, phone numbers or emails into ChatGPT, Claude or Gemini, that is processing of personal data by your
+          organisation. Section 8(5) requires reasonable security safeguards to prevent a personal data breach, and Section
+          8(6) requires notification to the Data Protection Board of India and affected Data Principals if a breach occurs.
+          Sending unmasked personal data to a foreign AI inference server without a lawful basis, a valid consent notice
+          under Section 5, and a data processing contract is a direct exposure under the Act.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>What are the penalties under the DPDP Act 2023 for a personal data breach?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          The Schedule to the DPDP Act 2023 sets out penalties that can extend to: up to
+          <strong class="text-slate-200">₹250 crore</strong> for a breach in observing the duty to take reasonable security
+          safeguards under Section 8(5); up to <strong class="text-slate-200">₹200 crore</strong> for a breach of additional
+          obligations in relation to children under Section 9; up to <strong class="text-slate-200">₹50 crore</strong> for a
+          breach of other additional obligations; and up to ₹10,000 for breach of any other provision. Penalties are imposed
+          by the Data Protection Board of India after adjudication, and each instance can be assessed separately. A single
+          unmasked paste of an Aadhaar or PAN list into a public AI chatbot is exactly the kind of incident that can trigger
+          a Board inquiry.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is masking data in the browser enough, or do I need a server-side DLP tool?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Browser-side redaction is the strongest control for the specific risk of data leaving your network, because the
+          sensitive value never leaves the device at all. A server-side DLP proxy sits between the employee and the AI
+          provider, which means the raw data has already travelled to your proxy and must be logged, inspected and secured
+          there. A zero-server, RAM-only scrubber performs the replacement in the browser tab: the original Aadhaar number,
+          PAN or UPI ID is held briefly in local memory, replaced with a placeholder such as
+          <span class="font-mono text-emerald-300">[AADHAAR_1]</span> or <span class="font-mono text-emerald-300">[PAN_1]</span>,
+          and never transmitted. For DPDP purposes this supports the Section 8(5) reasonable security safeguards obligation
+          and dramatically reduces the scope of any breach notification.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does the DPDP Act restrict cross-border transfer of personal data to AI servers?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Section 16 of the DPDP Act 2023 gives the Central Government power to restrict the transfer of personal data by a
+          Data Fiduciary to a country or territory notified in the Official Gazette. The default position is that transfers
+          are permitted, but the government can blacklist specific jurisdictions. Crucially, even where transfer is
+          permitted, the Data Fiduciary remains fully responsible for the data after it leaves India. The Data Protection
+          Board can still penalise the Indian entity for a breach that occurs on a foreign AI provider's infrastructure.
+          Masking personal data before it reaches the AI server sidesteps the cross-border question entirely, because no
+          personal data is transferred in the first place.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>How do I prove to an auditor that our AI prompts were DPDP-compliant?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Keep four artefacts. First, a written internal policy stating that personal data must be redacted before any AI
+          tool is used. Second, evidence that the redaction tool is zero-server and runs locally — for this page, a saved
+          screenshot of the DevTools Network tab showing zero requests during a scrub is strong evidence. Third, a
+          placeholder mapping register stored in your secret manager or DMS, showing which
+          <span class="font-mono text-emerald-300">[AADHAAR_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>
+          or <span class="font-mono text-emerald-300">[UPI_1]</span> token mapped to which original value, with access
+          controls. Fourth, an employee attestation or training record. The enterprise plan adds unlimited scrubbing, custom
+          regex rules for your own internal identifiers, and exportable local audit logs to support this evidence pack.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-scale-balanced text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Make your AI usage defensible under the DPDP Act</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time redaction, or unlock unlimited scrubbing, custom Indian
+      PII rules and exportable audit logs for your compliance evidence pack.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock DPDP Audit Proof &amp; Unlimited Scrubbing — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Zero-server, browser-side tools that keep personal data and API keys out of AI chat windows. Built for Indian Data
+          Fiduciaries, developers and compliance teams preparing for DPDP Act 2023 audits.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="dpdp-act-ai-compliance.html" class="text-emerald-400 transition hover:text-emerald-300">DPDP Compliance</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="hide-api-keys-ai.html" class="text-slate-400 transition hover:text-emerald-400">API Key Scrubber</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+        <a href="AIPrivacyShield-Extension.zip" download class="text-slate-400 transition hover:text-emerald-400">Chrome Extension</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- DPDP scrubber ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    AADHAAR: 'Aadhaar',
+    IFSC: 'IFSC',
+    PAN: 'PAN',
+    EMAIL: 'Email',
+    UPI: 'UPI ID',
+    PHONE: 'Phone'
+  };
+
+  /* Order matters: most specific / longest formats first */
+  var PATTERNS = [
+    /* Aadhaar — 12 digits, optional spaces/hyphens */
+    ['AADHAAR', /\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b/g],
+    /* IFSC — 4 letters + 0 + 6 alphanumerics */
+    ['IFSC', /\b[A-Z]{4}0[A-Z0-9]{6}\b/g],
+    /* PAN — 5 letters + 4 digits + 1 letter */
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+    /* Emails (before UPI so full email wins when it has a TLD) */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+    /* UPI IDs — common Indian handles */
+    ['UPI', /\b[A-Za-z0-9._\-]{2,}@(?:okhdfcbank|okicici|okaxis|oksbi|okbizaxis|ybl|paytm|upi|apl|ibl|axl|yapl|jio|airtel|fbl|kotak|indus|barodampay|timecosmos|pingpay|freecharge|naviaxis|abfspay|dlb|axisb|idfcbank|waaxis|wahdfcbank|waicici|wasbi)\b/gi],
+    /* Indian mobile — +91 with spacing, then plain 10-digit */
+    ['PHONE', /(?:\+?91[\s\-]?)?[6-9]\d{4}[\s\-]?\d{5}\b/g],
+    ['PHONE', /\b(?:\+?91[\s\-]?)?[6-9]\d{9}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No personal data detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No Indian PII detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'Aadhaar 1234 5678 9012 PAN ABCDE1234F UPI riya@okhdfcbank IFSC HDFC0001234 +91 98765 43210 riya@example.com';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>

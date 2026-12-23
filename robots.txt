@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aiprivacyshield.netlify.app/sitemap.xml

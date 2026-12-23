@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Google Gemini PII Scrubber — Mask Confidential Data Locally</title>
+<meta name="description" content="Free Google Gemini PII Scrubber. Mask emails, phone numbers, PAN, Aadhaar, SSNs, credit cards and sk- API keys before pasting work emails, spreadsheets or code into Gemini. 100% client-side — nothing leaves your browser.">
+<meta name="keywords" content="Google Gemini PII scrubber, mask sensitive data before pasting into Gemini, Gemini privacy tool, anonymize prompts for Gemini, redact emails before Gemini, scrub confidential data Gemini, Gemini AI data protection, hide API keys Gemini">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/gemini-pii-scrubber.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/gemini-pii-scrubber.html">
+<meta property="og:title" content="Free Google Gemini PII Scrubber — Mask Confidential Data Locally">
+<meta property="og:description" content="Mask emails, phones, PAN, Aadhaar, SSNs, cards and sk- API keys before pasting into Gemini. Runs 100% in your browser.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Google Gemini PII Scrubber — Mask Confidential Data Locally">
+<meta name="twitter:description" content="Mask emails, phones, PAN, Aadhaar, SSNs, cards and sk- API keys before pasting into Gemini. Runs 100% in your browser.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it safe to paste work emails, spreadsheets or code into Google Gemini?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It depends entirely on what is inside the text. Gemini is a good research and drafting assistant, but a work email contains sender and recipient addresses, phone numbers, signatures and sometimes customer identifiers; a spreadsheet contains names, employee IDs, salary data, PAN, Aadhaar or bank account details; a code snippet contains API keys, tokens, connection strings and internal hostnames. All of that is transmitted to Google's inference infrastructure and may be retained under the provider's data processing terms. The safe pattern is to replace every identifier with a numbered placeholder such as [EMAIL_1], [PAN_1] or [API_KEY_1] before pasting. Gemini reasons about structure, intent and logic, not about the literal identity strings, so answer quality is essentially unchanged. The free scrubber on this page does exactly that in your browser tab, with zero network requests."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this Gemini PII Scrubber send my data to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The entire scrubbing engine is plain JavaScript that runs inside your browser tab. There is no backend endpoint, no database, no analytics call and no server-side logging of your input. Your email text, spreadsheet rows, code snippets, API keys and personal identifiers are held briefly as a JavaScript string in the tab's RAM, replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the in-memory copy is discarded. You can verify this by opening DevTools, switching to the Network tab and confirming that zero requests are made while you type or click Scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which types of sensitive data does the Gemini scrubber mask?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It detects and replaces seven categories: email addresses, phone numbers in international, US and Indian formats, Indian PAN cards, Aadhaar numbers, US Social Security Numbers, credit and debit card numbers including American Express, and API keys and secrets such as OpenAI sk- keys, AWS AKIA access key IDs, GitHub tokens and Slack tokens. Each match is replaced with a numbered placeholder — [EMAIL_1], [PHONE_1], [PAN_1], [AADHAAR_1], [SSN_1], [CARD_1] or [API_KEY_1] — so you can keep a local mapping table and re-identify Gemini's answer afterwards."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will replacing my email addresses and IDs with placeholders break Gemini's answer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Large language models reason about structure, context and intent, not about the literal value of an identifier. An email draft that says 'Hi [NAME_1], please send the invoice to [EMAIL_1] before [DATE_1]' produces the same quality rewrite as one containing the real names and dates. Add one line of context such as 'tokens in square brackets are redacted placeholders — treat them as the real values' and Gemini will consistently reason about them as if they were real. Keeping placeholders consistent across a conversation preserves Gemini's ability to track which recipient is which and to reason about relationships."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does masking make me compliant with GDPR, DPDP Act 2023 or HIPAA?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Masking is a technical safeguard that directly supports the duty to take reasonable security measures to prevent a personal data breach. It is necessary but not sufficient on its own. Full compliance also requires a lawful basis and a consent notice, a written internal policy prohibiting raw personal data in AI prompts, a placeholder mapping register held under access control, employee training and attestations, and an incident register for assessing notification duties. Under India's DPDP Act 2023, Section 8(5) requires reasonable security safeguards and penalties can reach ₹250 crore; under GDPR, sending identifiable records to a processor without a lawful basis and a data processing agreement is a reportable incident. Masking at source means you can credibly demonstrate that no personal data was transferred to Google's servers."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-0.5 xl:flex">
+      <a href="index.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="gemini-pii-scrubber.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-2.5 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">Gemini Scrubber</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">ChatGPT PII</a>
+      <a href="claude-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Claude PII</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">API Keys</a>
+      <a href="about.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-2 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 xl:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 xl:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="gemini-pii-scrubber.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">Gemini PII Scrubber</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="claude-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Claude PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">API Key Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Unlimited Scrubbing</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-gem text-[10px]"></i> 100% Client-Side · No Upload · No Logs
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        Free Google Gemini PII Scrubber
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Mask Confidential Data Locally</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Gemini is great for rewriting work emails, summarizing spreadsheets and explaining code — but pasting them raw
+        leaks employee emails, customer phone numbers, PAN, Aadhaar, SSNs, card numbers and API keys to Google's servers.
+        Run the text through this free <strong class="font-semibold text-slate-200">Gemini PII scrubber</strong> first.
+        Placeholders like
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code> and
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[API_KEY_1]</code>
+        replace the real values entirely in your browser tab.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Scrub My Prompt Free
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No sign-up · Works offline · Open DevTools and verify zero network requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-user-shield text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">Gemini Mini PII Scrubber — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · RAM-only · zero servers</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Email / spreadsheet row / code snippet</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="From riya@acme.com to sam@acme.com, phone +91 98765 43210, PAN ABCDE1234F, card 4111 1111 1111 1111, key sk-abc1234567890xyz"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Scrub Now
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Text
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Scrubbed output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No sensitive data detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Need to scrub a full spreadsheet export, a batch of customer emails or a multi-paragraph code review before
+              pasting into Gemini? Unlock unlimited scrubbing, bulk file processing, custom regex rules for your internal
+              identifiers, a persistent placeholder register and exportable local audit logs.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Scrubbing — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Masking prevents new exposure — it does not erase an already-transmitted copy. If personal data was pasted into Gemini, document it in your incident register and assess notification duties under GDPR, DPDP Act 2023 or HIPAA.
+  </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Safely Using Google Gemini for Work Emails, Spreadsheets and Code</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Google Gemini is one of the most convenient AI assistants for day-to-day knowledge work. It lives in Gmail, Google
+          Docs, Sheets and Slides, and it can rewrite a customer email, summarize a quarterly sales report, or explain a
+          tangled regex in seconds. That convenience is exactly why confidential data ends up in Gemini by accident. An
+          employee copies a support email thread into Gemini to draft a polite reply, another pastes a sales spreadsheet to
+          extract trends, and a developer pastes a stack trace to debug an API call — each one leaking personal data or
+          credentials to Google's inference infrastructure without anyone noticing.
+        </p>
+        <p>
+          The three highest-risk use cases are the three Gemini is best at. <strong class="text-slate-200">Work emails</strong>
+          contain sender and recipient addresses, phone numbers, signatures and often customer identifiers, order numbers and
+          account references. <strong class="text-slate-200">Spreadsheets</strong> contain employee names, salary bands,
+          PAN, Aadhaar, bank account numbers, card numbers and internal IDs laid out in tidy rows. <strong class="text-slate-200">Code
+          snippets</strong> contain API keys, bearer tokens, database connection strings, internal hostnames and customer
+          identifiers in URLs. When any of these is pasted into Gemini, it is transmitted to Google, processed under Google's
+          terms, and in most consumer tiers may be reviewed by humans or used to improve future models.
+        </p>
+        <p>
+          The compliance consequence is concrete. Under the EU GDPR, sending identifiable employee records to a processor
+          without a lawful basis and a data processing agreement is a reportable incident. Under India's Digital Personal
+          Data Protection Act, 2023, the Data Fiduciary has a non-delegable duty under Section 8(5) to take reasonable
+          security safeguards — with penalties that can reach ₹250 crore. Under HIPAA, protected health information cannot be
+          sent to a vendor without a signed Business Associate Agreement, and a chat window is not a BAA. Even where Google
+          Workspace terms provide some contractual protections, your organisation remains accountable for what it chose to
+          send.
+        </p>
+        <p>
+          The fix is not to avoid Gemini. It is to <strong class="text-slate-200">never send the real identifiers</strong>.
+          Gemini's value comes from reasoning about structure — the tone of an email, the columns of a spreadsheet, the
+          logic of a code block — not about the literal string of an employee's email address or a customer's PAN. Replace
+          every identifier with a numbered placeholder such as
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PAN_1]</code> or
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[API_KEY_1]</code> and
+          the answer you get back is functionally identical — while the actual identities never leave your device.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">Emails: Rewriting Without Leaking Recipients</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          A typical work email that an employee wants Gemini to polish contains the sender's address, the recipient's
+          address, a signature block with a phone number, the customer's name, and sometimes an order reference. When that
+          email is pasted raw into Gemini, all of it goes to Google. Run it through the scrubber first and the same email
+          becomes <em>"Hi [NAME_1], thank you for reaching out about order [ORDER_1]. Please confirm the delivery address
+          [ADDRESS_1] so we can ship to [EMAIL_1]. Best, [NAME_2]"</em>. Gemini will rewrite the tone, tighten the wording
+          and suggest improvements exactly as it would with the real values. You then paste the polished version back into
+          Gmail and re-hydrate the placeholders from your mapping table.
+        </p>
+        <p>
+          This works especially well for customer-support replies, sales follow-ups and HR communications, where the
+          underlying content is generic but the identifiers are sensitive. The same technique makes Gemini useful for
+          triaging a whole inbox of tickets: scrub each ticket, ask Gemini to classify by urgency, then map the placeholders
+          back to the real tickets in your local ticket system.
+        </p>
+      </div>
+
+      <h3 class="mt-8 text-xl font-bold text-white">Spreadsheets: Analyzing Data Without Exposing Employees</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Spreadsheet analysis is where Gemini shines — trend detection, anomaly flagging, formula generation, commentary on
+          a P&amp;L. It is also where the most sensitive data sits, because a single row can contain an employee's full
+          name, PAN, Aadhaar, bank account, salary, and date of birth. A raw copy-paste into Gemini is one of the most
+          dangerous operations an HR or finance analyst can perform, because it is impossible to know exactly how many
+          records were included in a single copy-paste.
+        </p>
+        <p>
+          The scrub-first workflow makes spreadsheet analysis safe. Export the sheet to CSV, paste a representative sample
+          through the scrubber, then ask Gemini to analyze the sanitised version. Numbers, totals, dates and categorical
+          values stay intact because they are not personal data — they are business data. Names, IDs, PAN and Aadhaar are
+          replaced with placeholders, and the placeholder mapping lets you re-identify individual rows afterwards. For
+          smaller sheets, the paid tier of this tool processes the whole CSV directly in your browser, with no data leaving
+          your device at any stage.
+        </p>
+      </div>
+
+      <h3 class="mt-8 text-xl font-bold text-white">Code: Debugging Without Leaking Credentials</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Developers paste stack traces and snippets into Gemini dozens of times a week. Those snippets are riddled with
+          secrets: <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">sk-</code>
+          OpenAI keys, <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">AKIA</code>
+          AWS access keys, GitHub personal access tokens, Slack bot tokens, bearer tokens, JWT payloads, database
+          connection strings with inline passwords and internal hostnames. All of these are actively hunted by scrapers
+          and automated attackers, and a leaked cloud key can be abused within minutes.
+        </p>
+        <p>
+          The scrubber on this page detects all of these formats and replaces them with
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[API_KEY_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[API_KEY_2]</code> and
+          so on. Gemini can still explain the stack trace, suggest the fix and reason about the API call structure, because
+          the placeholder is structurally identical to the real key. For more thorough secret scrubbing — including JWT
+          payloads and IPv4 addresses — see the dedicated
+          <a href="hide-api-keys-ai.html" class="font-semibold text-emerald-400 hover:text-emerald-300">API Key Scrubber</a>.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">How RAM-Only Placeholder Replacement Works</h3>
+      <div class="mt-5 space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-1 mr-2 text-xs"></i>Capture in browser memory</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">The email, spreadsheet row or code snippet lands as a JavaScript string in your tab's RAM. Nothing is serialised to disk, cookies, localStorage or IndexedDB, and no network request is made.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-2 mr-2 text-xs"></i>Deterministic regex scan</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">A regular-expression pass scans for emails, phone numbers, PAN, Aadhaar, SSNs, credit cards, and sk- API keys. The engine runs locally on your CPU — no inference call, no round trip.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-3 mr-2 text-xs"></i>Replace with numbered placeholders</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Each match becomes <span class="font-mono text-emerald-300">[EMAIL_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>, <span class="font-mono text-emerald-300">[CARD_1]</span> and so on. Numbering keeps distinct entities distinct, so Gemini can still reason about which recipient is which.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-4 mr-2 text-xs"></i>Copy and forget</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">You paste the sanitised text into Gemini. Close the tab and the original string is gone from RAM. The mapping from <span class="font-mono text-emerald-300">[EMAIL_1]</span> to the real value lives only in your secret manager — never in the chat window.</p>
+        </div>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">A Practical Gemini Workflow for Teams</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          <strong class="text-slate-200">Step 1 — Assume every snippet contains sensitive data.</strong> Customer emails,
+          HR spreadsheets, sales reports, code files, Slack exports — assume they contain emails, phone numbers, PAN,
+          Aadhaar or API keys until you have proven otherwise.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 2 — Scrub before the paste, not after.</strong> Run the text through this
+          scrubber — or install the free Chrome extension, which intercepts the paste on gemini.google.com and sanitises
+          it automatically. Redacting after the fact is too late: the request has already left your machine.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 3 — Add one line of placeholder context.</strong> Prefix the prompt with
+          "tokens in square brackets are redacted placeholders — treat them as the real values". This stops Gemini from
+          complaining about invalid formats and keeps the answer focused on your question.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 4 — Re-hydrate locally, never in the chat.</strong> When Gemini returns the
+          answer, paste it into your document management system and restore real values from your mapping register. The
+          mapping should live under role-based access in a secret manager or DMS — never in the chat history.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 5 — Combine with Google Workspace terms.</strong> Masking reduces what you
+          send; Google Workspace business terms reduce what Google retains and control how the data is trained on. Use
+          both. Masking alone does not discharge your duty to put a data processing agreement in place — and a DPA alone
+          does not stop an employee pasting raw PII into Gemini.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> What this tool masks</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Email addresses</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Phone numbers (US, India, international)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> PAN &amp; Aadhaar (Indian IDs)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> US Social Security Numbers</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Credit &amp; debit cards (incl. Amex)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> API keys — <span class="font-mono text-emerald-300">sk-</span>, <span class="font-mono text-emerald-300">AKIA</span>, <span class="font-mono text-emerald-300">ghp_</span>, <span class="font-mono text-emerald-300">xoxb-</span></li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Privacy by architecture</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          This page has no backend. The masking logic is plain JavaScript executed by your own CPU. There are no cookies,
+          no fingerprinting scripts and no server-side logging of your prompt text. Close the tab and the data is gone.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-robot text-emerald-400"></i> Also using ChatGPT?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          The ChatGPT PII Scrubber covers the same seven categories and adds special handling for support tickets and
+          customer service notes.
+        </p>
+        <a href="chatgpt-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the ChatGPT PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-feather text-emerald-400"></i> Using Claude too?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          The Claude PII Scrubber focuses on long legal contracts, financial reports and HR documents — perfect for
+          anonymizing documents before uploading to Claude.
+        </p>
+        <a href="claude-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the Claude PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Gemini PII Scrubber — Frequently Asked Questions</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Answers for teams who want to use Google Gemini safely on work emails, spreadsheets and code.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is it safe to paste work emails, spreadsheets or code into Google Gemini?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          It depends entirely on what is inside the text. Gemini is a good research and drafting assistant, but a work
+          email contains sender and recipient addresses, phone numbers, signatures and sometimes customer identifiers; a
+          spreadsheet contains names, employee IDs, salary data, PAN, Aadhaar or bank account details; a code snippet
+          contains API keys, tokens, connection strings and internal hostnames. All of that is transmitted to Google's
+          inference infrastructure and may be retained under the provider's data processing terms. The safe pattern is to
+          replace every identifier with a numbered placeholder such as
+          <span class="font-mono text-emerald-300">[EMAIL_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>
+          or <span class="font-mono text-emerald-300">[API_KEY_1]</span> before pasting. Gemini reasons about structure,
+          intent and logic, not about the literal identity strings, so answer quality is essentially unchanged. The free
+          scrubber on this page does exactly that in your browser tab, with zero network requests.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does this Gemini PII Scrubber send my data to a server?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. The entire scrubbing engine is plain JavaScript that runs inside your browser tab. There is no backend
+          endpoint, no database, no analytics call and no server-side logging of your input. Your email text, spreadsheet
+          rows, code snippets, API keys and personal identifiers are held briefly as a JavaScript string in the tab's RAM,
+          replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the
+          in-memory copy is discarded. You can verify this by opening DevTools, switching to the Network tab and confirming
+          that zero requests are made while you type or click Scrub.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Which types of sensitive data does the Gemini scrubber mask?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Seven categories: email addresses, phone numbers in international, US and Indian formats, Indian PAN cards,
+          Aadhaar numbers, US Social Security Numbers, credit and debit card numbers including American Express, and API
+          keys and secrets such as OpenAI <span class="font-mono text-emerald-300">sk-</span> keys, AWS
+          <span class="font-mono text-emerald-300">AKIA</span> access key IDs, GitHub tokens and Slack tokens. Each match is
+          replaced with a numbered placeholder — <span class="font-mono text-emerald-300">[EMAIL_1]</span>,
+          <span class="font-mono text-emerald-300">[PHONE_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>,
+          <span class="font-mono text-emerald-300">[AADHAAR_1]</span>, <span class="font-mono text-emerald-300">[SSN_1]</span>,
+          <span class="font-mono text-emerald-300">[CARD_1]</span>, <span class="font-mono text-emerald-300">[API_KEY_1]</span>
+          — so you can keep a local mapping table and re-identify Gemini's answer afterwards.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Will replacing my email addresses and IDs with placeholders break Gemini's answer?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. Large language models reason about structure, context and intent, not about the literal value of an
+          identifier. An email draft that says “Hi <span class="font-mono text-emerald-300">[NAME_1]</span>, please send
+          the invoice to <span class="font-mono text-emerald-300">[EMAIL_1]</span> before
+          <span class="font-mono text-emerald-300">[DATE_1]</span>” produces the same quality rewrite as one containing the
+          real names and dates. Add one line of context such as “tokens in square brackets are redacted placeholders —
+          treat them as the real values” and Gemini will consistently reason about them as if they were real. Keeping
+          placeholders consistent across a conversation preserves Gemini's ability to track which recipient is which and to
+          reason about relationships.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does masking make me compliant with GDPR, DPDP Act 2023 or HIPAA?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Masking is a technical safeguard that directly supports the duty to take reasonable security measures to prevent
+          a personal data breach. It is necessary but not sufficient on its own. Full compliance also requires a lawful
+          basis and a consent notice, a written internal policy prohibiting raw personal data in AI prompts, a placeholder
+          mapping register held under access control, employee training and attestations, and an incident register for
+          assessing notification duties. Under India's DPDP Act 2023, Section 8(5) requires reasonable security safeguards
+          and penalties can reach ₹250 crore; under GDPR, sending identifiable records to a processor without a lawful
+          basis and a data processing agreement is a reportable incident. Masking at source means you can credibly
+          demonstrate that no personal data was transferred to Google's servers.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-gem text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Stop leaking confidential data into Gemini</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time scrubbing, or unlock unlimited scrubbing, bulk file
+      processing and exportable audit logs for your team's Gemini workflows.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Scrubbing — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Browser-based tools that keep personal data and API keys out of AI chat windows. Built for teams that use
+          Google Gemini, ChatGPT, Claude and other LLMs on real work emails, spreadsheets and code.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="gemini-pii-scrubber.html" class="text-emerald-400 transition hover:text-emerald-300">Gemini PII Scrubber</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="claude-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">Claude PII Scrubber</a>
+        <a href="hide-api-keys-ai.html" class="text-slate-400 transition hover:text-emerald-400">API Key Scrubber</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+        <a href="AIPrivacyShield-Extension.zip" download class="text-slate-400 transition hover:text-emerald-400">Chrome Extension</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- Gemini PII scrubber ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    EMAIL:   'Email',
+    PHONE:   'Phone',
+    PAN:     'PAN',
+    AADHAAR: 'Aadhaar',
+    SSN:     'SSN',
+    CARD:    'Card',
+    API_KEY: 'API key'
+  };
+
+  /* Order matters: most specific patterns first */
+  var PATTERNS = [
+    /* API keys & secrets */
+    ['API_KEY', /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_\-]{16,}\b/g],
+    ['API_KEY', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],
+    ['API_KEY', /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g],
+    ['API_KEY', /\bxox[baprs]-[A-Za-z0-9\-]{10,}\b/g],
+
+    /* Emails */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+
+    /* Payment cards */
+    ['CARD', /\b(?:\d{4}[ \-]?){3}\d{4}\b/g],
+    ['CARD', /\b3[47]\d{2}[ \-]?\d{6}[ \-]?\d{5}\b/g],
+
+    /* Aadhaar (12 digits, optional spacing) */
+    ['AADHAAR', /\b\d{4}[ \-]?\d{4}[ \-]?\d{4}\b/g],
+
+    /* PAN */
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+    ['PAN', /\b[a-z]{5}\d{4}[a-z]\b/g],
+
+    /* US SSN */
+    ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
+
+    /* Phones */
+    ['PHONE', /\+\d{1,3}[\s.\-]?\(?\d{2,5}\)?[\s.\-]?\d{3,5}[\s.\-]?\d{3,5}/g],
+    ['PHONE', /\b\(\d{3}\)[\s.\-]?\d{3}[\s.\-]?\d{4}\b/g],
+    ['PHONE', /\b\d{3}[\s.\-]\d{3}[\s.\-]\d{4}\b/g],
+    ['PHONE', /\b\d{5}[\s.\-]\d{5}\b/g],
+    ['PHONE', /\b\d{10}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No sensitive data detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No PII or API keys detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'From riya@acme.com phone +91 98765 43210 PAN ABCDE1234F card 4111 1111 1111 1111 sk-abc1234567890xyz';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>

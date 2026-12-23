@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HIPAA AI PHI Scrubber — De-Identify Patient Data Locally in Browser</title>
+<meta name="description" content="Free HIPAA AI PHI Scrubber for US clinics, doctors and medical coders. De-identify patient SSNs, phone numbers, emails, dates, medical record numbers and Medicare IDs before pasting into ChatGPT. Runs 100% in your browser — no BAA required, no servers, no logs.">
+<meta name="keywords" content="HIPAA compliant AI PII scrubber, de-identify patient PHI before ChatGPT, HIPAA Safe Harbor de-identification tool, PHI scrubber for doctors, medical record number masker, de-identify clinical notes AI, HIPAA ChatGPT clinic, medical coder AI compliance">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/hipaa-ai-scrubber.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/hipaa-ai-scrubber.html">
+<meta property="og:title" content="HIPAA AI PHI Scrubber — De-Identify Patient Data Locally in Browser">
+<meta property="og:description" content="De-identify patient SSNs, phones, emails, dates and medical IDs before pasting into ChatGPT. Runs 100% in your browser.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HIPAA AI PHI Scrubber — De-Identify Patient Data Locally in Browser">
+<meta name="twitter:description" content="De-identify patient SSNs, phones, emails, dates and medical IDs before pasting into ChatGPT. Runs 100% in your browser.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is ChatGPT HIPAA compliant for clinical notes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The consumer and Pro tiers of ChatGPT are not covered by a Business Associate Agreement (BAA), which HIPAA requires before a Covered Entity or Business Associate can send Protected Health Information (PHI) to a vendor. OpenAI does offer HIPAA-eligible terms on enterprise and API tiers with a signed BAA, but even then the safest practice is to de-identify PHI before it leaves your device. Pasting a patient's name, SSN, date of birth or medical record number into a consumer ChatGPT window is a reportable PHI exposure under the HIPAA Privacy Rule and can trigger OCR penalties of up to $50,000 per violation, capped at $1.5 million per calendar year per violation category, plus state-level fines and criminal referral for knowing misuse."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the 18 HIPAA Safe Harbor identifiers that must be removed?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Under 45 CFR 164.514(b)(2), a Covered Entity may de-identify PHI by removing all 18 categories: (1) names; (2) geographic subdivisions smaller than a state, including street address, city, county and ZIP code (only the first three ZIP digits may be retained if the population of that area exceeds 20,000); (3) all elements of dates except year, and all ages over 89; (4) phone numbers; (5) fax numbers; (6) email addresses; (7) Social Security numbers; (8) medical record numbers; (9) health plan beneficiary numbers; (10) account numbers; (11) certificate or license numbers; (12) vehicle identifiers and license plate numbers; (13) device identifiers and serial numbers; (14) URLs; (15) IP addresses; (16) biometric identifiers such as fingerprints and voice prints; (17) full-face photographs; and (18) any other unique identifying number, characteristic or code. The scrubber on this page targets the high-risk structured identifiers that appear in clinical text — SSNs, emails, phones, dates, MRNs, NPIs, DEA numbers, Medicare Beneficiary Identifiers, credit cards and ZIP codes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this HIPAA PHI scrubber need a Business Associate Agreement?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. A BAA is required only when a Business Associate creates, receives, maintains or transmits PHI on behalf of a Covered Entity. This scrubber is a client-side JavaScript tool that runs entirely inside your browser tab — there is no backend, no database, no analytics call and no server-side logging. Because no PHI is transmitted to or stored by us, we never become a Business Associate. That is precisely the architectural advantage of a zero-server design: you get the benefit of de-identification without introducing a new vendor into your HIPAA scope, without an annual BAA review, and without a new threat surface. You can verify the claim by opening DevTools, switching to the Network tab, and observing zero requests during a scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does replacing patient identifiers with placeholders count as de-identification under HIPAA?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Replacing identifiers with numbered placeholders like [SSN_1], [MRN_1] or [DATE_1] is an operational technique for Safe Harbor de-identification: the identifiers themselves are removed from the text you paste, and no identifiable information is sent to the AI provider. To be a full Safe Harbor de-identification for regulatory purposes, all 18 categories in 45 CFR 164.514(b)(2) must be removed and no residual information may allow the individual to be re-identified. For a chat prompt, the practical result is the same: the AI provider never receives PHI, so it is not acting as a Business Associate for that specific exchange. You should still pair the scrubber with a written internal policy, a placeholder mapping register held under access control, and a review process so that names, addresses and narrative identifiers that regex cannot catch are also removed before the prompt is sent."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if a patient's name appears inside a clinical note that I want to summarize?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pattern-based scrubbers cannot reliably catch free-text names, addresses, full-face references or narrative identifiers. The safe workflow is two-step: first, run the note through this scrubber to remove structured identifiers (SSNs, MRNs, dates, phone numbers, emails); second, do a manual scan for names, addresses, room numbers, unique clinical details and rare-disease descriptions that could re-identify the patient. Then replace those with placeholders like [NAME_1], [ADDRESS_1] or [PATIENT_1] before pasting into ChatGPT. Keep the placeholder mapping in your EHR's secure notes or a role-based access-controlled register, never in the chat. For high-sensitivity use cases — behavioural health, HIV status, substance use disorder records governed by 42 CFR Part 2 — add a second reviewer before any AI tool sees the text."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-0.5 xl:flex">
+      <a href="index.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="hipaa-ai-scrubber.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-2.5 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">HIPAA PHI</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">ChatGPT PII</a>
+      <a href="gemini-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Gemini PII</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">API Keys</a>
+      <a href="about.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-2 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 xl:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 xl:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="hipaa-ai-scrubber.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">HIPAA PHI Scrubber</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="gemini-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Gemini PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">API Key Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Enterprise HIPAA Shield</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-stethoscope text-[10px]"></i> HIPAA Safe Harbor · Zero-Server · No BAA Required
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        HIPAA AI PHI Scrubber
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">De-Identify Patient Data Locally in Browser</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Clinics, doctors and medical coders are pasting patient notes, MRNs, SSNs and dates of birth into ChatGPT — and
+        creating reportable PHI exposures every time. Run the text through this free
+        <strong class="font-semibold text-slate-200">HIPAA PHI scrubber</strong> first. It replaces patient identifiers
+        with safe placeholders like
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[SSN_1]</code> and
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[MRN_1]</code>
+        — entirely inside your browser tab. No server. No logs. No BAA.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> De-Identify PHI Free
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No account · No upload · No BAA needed · Open DevTools to verify zero requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-stethoscope text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">HIPAA PHI Mini Scrubber — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · Safe Harbor identifiers · RAM-only</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Clinical note / patient record</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="MRN-123456 SSN 123-45-6789 DOB 03/15/1978 phone 555-123-4567 jane@clinic.com"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Scrub PHI
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Note
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">De-identified output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No PHI detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-hospital text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Clinics need more: full clinical notes, multi-row CSV exports from the EHR, bulk patient rosters, custom
+              regex rules for your MRN conventions, a persistent placeholder register and exportable local audit logs for
+              your HIPAA Security Rule evidence pack.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Enterprise HIPAA Shield — $199/mo
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Masking prevents new exposure — it does not erase an already-transmitted copy. If real PHI was pasted into an AI chat, document it in your HIPAA incident register and assess breach notification duties under 45 CFR 164.400–414.
+  </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">HIPAA Safe Harbor De-Identification: The 18 Identifiers You Must Remove</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          The HIPAA Privacy Rule, at <strong class="text-slate-200">45 CFR 164.514(b)(2)</strong>, allows a Covered Entity
+          to de-identify Protected Health Information (PHI) by removing all 18 categories of identifiers listed in the Safe
+          Harbor standard. Once those identifiers are removed and there is no actual knowledge that the residual information
+          could be used alone or in combination with other data to identify the individual, the data is no longer PHI — and
+          most of the Privacy Rule's restrictions on use and disclosure no longer apply. This matters enormously for AI
+          usage: if the text you paste into ChatGPT has no identifiers, you are not sending PHI to a vendor that lacks a
+          Business Associate Agreement.
+        </p>
+        <p>
+          The 18 Safe Harbor identifier categories are: <strong class="text-slate-200">(1)</strong> names;
+          <strong class="text-slate-200">(2)</strong> geographic subdivisions smaller than a state, including street address,
+          city, county and ZIP code (only the first three ZIP digits may be retained if the population exceeds 20,000);
+          <strong class="text-slate-200">(3)</strong> all elements of dates except year, and all ages over 89;
+          <strong class="text-slate-200">(4)</strong> phone numbers; <strong class="text-slate-200">(5)</strong> fax numbers;
+          <strong class="text-slate-200">(6)</strong> email addresses; <strong class="text-slate-200">(7)</strong> Social
+          Security numbers; <strong class="text-slate-200">(8)</strong> medical record numbers;
+          <strong class="text-slate-200">(9)</strong> health plan beneficiary numbers; <strong class="text-slate-200">(10)</strong>
+          account numbers; <strong class="text-slate-200">(11)</strong> certificate or license numbers;
+          <strong class="text-slate-200">(12)</strong> vehicle identifiers and license plate numbers;
+          <strong class="text-slate-200">(13)</strong> device identifiers and serial numbers;
+          <strong class="text-slate-200">(14)</strong> URLs; <strong class="text-slate-200">(15)</strong> IP addresses;
+          <strong class="text-slate-200">(16)</strong> biometric identifiers such as fingerprints and voice prints;
+          <strong class="text-slate-200">(17)</strong> full-face photographs; and <strong class="text-slate-200">(18)</strong>
+          any other unique identifying number, characteristic or code.
+        </p>
+        <p>
+          The scrubber on this page targets the high-risk structured identifiers that appear most frequently in clinical
+          text and administrative documents: SSNs, email addresses, US phone numbers, dates in standard formats, medical
+          record numbers, NPI numbers, DEA numbers, Medicare Beneficiary Identifiers, credit card numbers and ZIP codes.
+          Each match is replaced with a numbered placeholder — <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[SSN_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[MRN_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[DATE_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PHONE_1]</code> — so
+          ChatGPT can still reason about the clinical context without ever seeing the patient's identity.
+        </p>
+        <p>
+          Two important caveats. First, regex-based scrubbing cannot reliably catch free-text names, addresses, room
+          numbers, rare-disease descriptions and narrative identifiers. Every clinical note should be manually reviewed for
+          those before pasting. Second, HIPAA also recognizes a second de-identification method called
+          <strong class="text-slate-200">Expert Determination</strong> (45 CFR 164.514(b)(1)), which requires a qualified
+          statistician to certify that the risk of re-identification is very small. For chat prompts, the Safe Harbor
+          approach is far more practical — and the scrubber reduces the manual work to a single paste.
+        </p>
+      </div>
+
+      <!-- 18 identifiers grid -->
+      <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-id-badge"></i> Direct identifiers</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Names, SSNs, MRNs, health plan IDs, account numbers, certificate/license numbers.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-phone"></i> Contact identifiers</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Phone numbers, fax numbers, email addresses, URLs, IP addresses.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300"><i class="fa-regular fa-calendar"></i> Date elements</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">All date elements except year — admission, discharge, DOB, date of death. Ages over 89.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-location-dot"></i> Geographic data</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Street address, city, county, ZIP code (first 3 digits only if population exceeds 20,000).</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-car"></i> Device identifiers</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Vehicle identifiers, license plates, device serial numbers, implant IDs.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-fingerprint"></i> Biometric &amp; imagery</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Fingerprints, voice prints, full-face photographs, comparable images.</p>
+        </div>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Why Zero-Server Browser RAM Processing Prevents PHI Breaches</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Every server-side PHI scrubber creates a new Business Associate relationship. To run a masking service, you have
+          to send the patient text to a vendor's server; that vendor now creates, receives, maintains or transmits PHI on
+          your behalf, which means you need a signed Business Associate Agreement, a vendor risk assessment, an annual
+          review, and an incident response plan that covers their infrastructure. Worse, most free online masking websites
+          log the raw input — request bodies, access logs, error traces, CDN buffers — even when they claim to delete
+          everything. For a clinic handling hundreds of patient records a week, that is a new breach vector on every paste.
+        </p>
+        <p>
+          A browser-RAM-only scrubber eliminates the problem at the architectural level. There is no backend to log, no
+          database to leak, no CDN to misconfigure. Your clinic note is captured as a JavaScript string inside the tab's
+          memory, the regular-expression pass runs locally on your own CPU, placeholders are rendered into the output box,
+          and you copy the de-identified result. Close the tab and the in-memory copy is gone. The original SSN, MRN and
+          date of birth never touched a network interface, never crossed your clinic's firewall, and never became a breach
+          notification.
+        </p>
+        <p>
+          Under HIPAA, this matters in three distinct ways. <strong class="text-slate-200">First</strong>, the Security Rule
+          at 45 CFR 164.308 requires administrative, physical and technical safeguards for ePHI. Zero-server processing is a
+          technical safeguard that keeps ePHI inside your device boundary — a defensible control for the security risk
+          analysis at 45 CFR 164.308(a)(1)(ii)(A). <strong class="text-slate-200">Second</strong>, the Privacy Rule at
+          45 CFR 164.514 lets you de-identify PHI before sending it outside your boundary; doing so removes the data from
+          the scope of "disclosure" and from the vendor's Business Associate obligations entirely.
+          <strong class="text-slate-200">Third</strong>, the Breach Notification Rule at 45 CFR 164.400–414 requires
+          notification within 60 days of discovery of a breach affecting 500 or more individuals — an event that a
+          server-side scrubber could accidentally cause on its own.
+        </p>
+        <p>
+          You can verify the zero-server claim yourself. Open DevTools (F12), switch to the Network tab, paste a patient
+          note, and click Scrub. Watch the request list. There will be zero requests during the entire operation. There is
+          no analytics call, no telemetry, no session recording. That is the standard to demand from any tool that claims
+          to be HIPAA-safe — not a privacy policy, but verifiable network silence.
+        </p>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">How Clinics, Doctors and Medical Coders Use AI Safely</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          <strong class="text-slate-200">Clinical documentation.</strong> Clinicians want ChatGPT or Gemini to turn a
+          scribbled SOAP note into a clean, structured summary, or to expand a brief encounter into a comprehensive
+          assessment. The scrubber turns patient identifiers into placeholders — <em>"Patient [NAME_1], DOB [DATE_1],
+          MRN [MRN_1], presented with chest pain of [DATE_2] onset"</em> — while preserving the entire clinical narrative.
+          The AI returns a well-structured summary, and you re-insert the real identifiers locally from the mapping table
+          before saving to the EHR.
+        </p>
+        <p>
+          <strong class="text-slate-200">Medical coding and billing.</strong> Coders paste operative reports, radiology
+          findings and discharge summaries into AI tools to suggest ICD-10 and CPT codes. Those reports are packed with
+          PHI: patient names, dates of service, provider NPIs, facility IDs and MRNs. Scrubbing them first lets the coder
+          extract the coding suggestions without transmitting any PHI. This is one of the highest-volume AI workflows in a
+          US clinic and one of the highest-risk if done unredacted.
+        </p>
+        <p>
+          <strong class="text-slate-200">Prior authorization letters.</strong> Insurance approval letters, appeals and
+          medical necessity justifications often need to be drafted under time pressure. AI drafts them brilliantly — but
+          only after every identifier has been replaced. AI tools can reason about the diagnosis, the failed treatments and
+          the clinical justification without knowing who the patient is.
+        </p>
+        <p>
+          <strong class="text-slate-200">Patient communication drafting.</strong> Writing appointment reminders, discharge
+          instructions and post-operative follow-ups is exactly the kind of task ChatGPT excels at. Scrubbing the message
+          first turns <em>"Hi Jane, please come in on 03/15/2025 with your insurance card"</em> into <em>"Hi [NAME_1],
+          please come in on [DATE_1] with your insurance card"</em> — an equally good prompt that never exposes Jane or her
+          appointment date.
+        </p>
+        <p>
+          <strong class="text-slate-200">Staff training and policy.</strong> The scrubber is only one control. Also publish
+          a written AI usage policy that names ChatGPT, Claude, Gemini and Copilot as in-scope tools, train every clinician
+          and coder annually, require signed attestations, and keep a placeholder mapping register under access control.
+          HIPAA's administrative safeguard at 45 CFR 164.308(a)(5) specifically requires security awareness and training —
+          documentation that you did so is essential if OCR ever investigates.
+        </p>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">The BAA Problem: Why Consumer ChatGPT Is Not HIPAA Compliant</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          HIPAA requires that any Business Associate — including an AI vendor — sign a Business Associate Agreement before
+          receiving PHI. The consumer and Pro tiers of ChatGPT are explicitly not covered by a BAA. Pasting a clinical note
+          with a patient name or SSN into a personal ChatGPT account is therefore a disclosure of PHI to a vendor without
+          the required written assurance, which is a HIPAA Privacy Rule violation and, in many cases, a state-level
+          medical privacy violation as well.
+        </p>
+        <p>
+          The Office for Civil Rights (OCR) enforces HIPAA through civil money penalties that range from $100 to $50,000
+          per violation, capped at $1.5 million per calendar year for each identical provision. Willful neglect carries
+          substantially higher penalties. Knowing misuse can also trigger criminal referral under 42 U.S.C. § 1320d-6, with
+          penalties up to $250,000 and ten years in prison for offenses committed with intent to sell or use PHI for
+          personal gain.
+        </p>
+        <p>
+          Even where an enterprise AI tier does provide a signed BAA, de-identification remains the better answer.
+          De-identified data is no longer PHI, so it is outside the scope of the Business Associate agreement entirely —
+          fewer contracts to negotiate, fewer vendors in your risk register, fewer audit trails to maintain. Masking at
+          source is the strongest possible control, and it is available for free on this page.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> What this tool masks</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Social Security Numbers (<span class="font-mono text-emerald-300">123-45-6789</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Email addresses</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> US phone numbers (<span class="font-mono text-emerald-300">(555) 123-4567</span>, <span class="font-mono text-emerald-300">+1 555 123 4567</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Dates (MM/DD/YYYY, YYYY-MM-DD, Month DD, YYYY)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Medical record numbers (<span class="font-mono text-emerald-300">MRN-123456</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> NPI, DEA numbers, Medicare Beneficiary IDs</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Credit cards &amp; ZIP codes</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> No BAA required</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          A Business Associate Agreement is only required when a vendor receives PHI. This scrubber runs entirely in your
+          browser — no PHI is ever sent to us, so we never become a Business Associate. No new vendor to onboard, no
+          annual review, no new breach surface.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-robot text-emerald-400"></i> Also using ChatGPT?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          The ChatGPT PII Scrubber covers the same seven categories and adds special handling for support tickets and
+          customer service notes.
+        </p>
+        <a href="chatgpt-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the ChatGPT PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-gem text-emerald-400"></i> Using Gemini too?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          The Gemini PII Scrubber handles work emails, spreadsheets and code snippets before pasting into Google's AI
+          assistant.
+        </p>
+        <a href="gemini-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the Gemini PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">HIPAA &amp; AI — Frequently Asked Questions</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Answers for US clinics, physicians, medical coders and compliance officers who want to use AI tools on real patient data.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is ChatGPT HIPAA compliant for clinical notes?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. The consumer and Pro tiers of ChatGPT are not covered by a Business Associate Agreement (BAA), which HIPAA
+          requires before a Covered Entity or Business Associate can send Protected Health Information (PHI) to a vendor.
+          OpenAI does offer HIPAA-eligible terms on enterprise and API tiers with a signed BAA, but even then the safest
+          practice is to de-identify PHI before it leaves your device. Pasting a patient's name, SSN, date of birth or
+          medical record number into a consumer ChatGPT window is a reportable PHI exposure under the HIPAA Privacy Rule and
+          can trigger OCR penalties of up to $50,000 per violation, capped at $1.5 million per calendar year per violation
+          category, plus state-level fines and criminal referral for knowing misuse.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>What are the 18 HIPAA Safe Harbor identifiers that must be removed?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Under 45 CFR 164.514(b)(2), a Covered Entity may de-identify PHI by removing all 18 categories: (1) names;
+          (2) geographic subdivisions smaller than a state, including street address, city, county and ZIP code (only the
+          first three ZIP digits may be retained if the population of that area exceeds 20,000); (3) all elements of dates
+          except year, and all ages over 89; (4) phone numbers; (5) fax numbers; (6) email addresses; (7) Social Security
+          numbers; (8) medical record numbers; (9) health plan beneficiary numbers; (10) account numbers; (11) certificate or
+          license numbers; (12) vehicle identifiers and license plate numbers; (13) device identifiers and serial numbers;
+          (14) URLs; (15) IP addresses; (16) biometric identifiers such as fingerprints and voice prints; (17) full-face
+          photographs; and (18) any other unique identifying number, characteristic or code. The scrubber on this page
+          targets the high-risk structured identifiers that appear in clinical text — SSNs, emails, phones, dates, MRNs,
+          NPIs, DEA numbers, Medicare Beneficiary Identifiers, credit cards and ZIP codes.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does this HIPAA PHI scrubber need a Business Associate Agreement?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. A BAA is required only when a Business Associate creates, receives, maintains or transmits PHI on behalf of a
+          Covered Entity. This scrubber is a client-side JavaScript tool that runs entirely inside your browser tab — there
+          is no backend, no database, no analytics call and no server-side logging. Because no PHI is transmitted to or
+          stored by us, we never become a Business Associate. That is precisely the architectural advantage of a zero-server
+          design: you get the benefit of de-identification without introducing a new vendor into your HIPAA scope, without
+          an annual BAA review, and without a new threat surface. You can verify the claim by opening DevTools, switching to
+          the Network tab, and observing zero requests during a scrub.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does replacing patient identifiers with placeholders count as de-identification under HIPAA?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Replacing identifiers with numbered placeholders like <span class="font-mono text-emerald-300">[SSN_1]</span>,
+          <span class="font-mono text-emerald-300">[MRN_1]</span> or <span class="font-mono text-emerald-300">[DATE_1]</span>
+          is an operational technique for Safe Harbor de-identification: the identifiers themselves are removed from the
+          text you paste, and no identifiable information is sent to the AI provider. To be a full Safe Harbor
+          de-identification for regulatory purposes, all 18 categories in 45 CFR 164.514(b)(2) must be removed and no
+          residual information may allow the individual to be re-identified. For a chat prompt, the practical result is the
+          same: the AI provider never receives PHI, so it is not acting as a Business Associate for that specific exchange.
+          You should still pair the scrubber with a written internal policy, a placeholder mapping register held under
+          access control, and a review process so that names, addresses and narrative identifiers that regex cannot catch
+          are also removed before the prompt is sent.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>What if a patient's name appears inside a clinical note that I want to summarize?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Pattern-based scrubbers cannot reliably catch free-text names, addresses, full-face references or narrative
+          identifiers. The safe workflow is two-step: first, run the note through this scrubber to remove structured
+          identifiers (SSNs, MRNs, dates, phone numbers, emails); second, do a manual scan for names, addresses, room
+          numbers, unique clinical details and rare-disease descriptions that could re-identify the patient. Then replace
+          those with placeholders like <span class="font-mono text-emerald-300">[NAME_1]</span>,
+          <span class="font-mono text-emerald-300">[ADDRESS_1]</span> or
+          <span class="font-mono text-emerald-300">[PATIENT_1]</span> before pasting into ChatGPT. Keep the placeholder
+          mapping in your EHR's secure notes or a role-based access-controlled register, never in the chat. For
+          high-sensitivity use cases — behavioural health, HIV status, substance use disorder records governed by 42 CFR
+          Part 2 — add a second reviewer before any AI tool sees the text.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-stethoscope text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Stop exposing PHI to AI chats — without waiting for a BAA</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time de-identification, or upgrade to Enterprise HIPAA Shield
+      for unlimited scrubbing, bulk EHR exports, custom MRN rules and exportable audit logs for your HIPAA Security Rule
+      evidence pack.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Enterprise HIPAA Shield — $199/mo
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Zero-server, browser-based tools that de-identify PHI and mask sensitive data before it reaches ChatGPT, Gemini,
+          Claude or any other AI assistant. Built for US clinics, physicians and medical coders operating under HIPAA.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="hipaa-ai-scrubber.html" class="text-emerald-400 transition hover:text-emerald-300">HIPAA PHI Scrubber</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="gemini-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">Gemini PII Scrubber</a>
+        <a href="hide-api-keys-ai.html" class="text-slate-400 transition hover:text-emerald-400">API Key Scrubber</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+        <a href="AIPrivacyShield-Extension.zip" download class="text-slate-400 transition hover:text-emerald-400">Chrome Extension</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- HIPAA PHI scrubber ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    EMAIL:        'Email',
+    MEDICARE_ID:  'Medicare ID',
+    DEA:          'DEA number',
+    NPI:          'NPI',
+    MEDICAL_ID:   'Medical ID',
+    SSN:          'SSN',
+    CARD:         'Card',
+    DATE:         'Date',
+    PHONE:        'Phone',
+    ZIP:          'ZIP'
+  };
+
+  /* Order matters: most specific / longest patterns first */
+  var PATTERNS = [
+    /* Emails */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+
+    /* Medicare Beneficiary Identifier: 1EG4-TE5-MK73 */
+    ['MEDICARE_ID', /\b[1-9][A-Za-z][A-Za-z0-9]\d-[A-Za-z][A-Za-z0-9]\d-[A-Za-z]{2}\d{2}\b/g],
+
+    /* DEA number (labeled) */
+    ['DEA', /\bDEA[-:# ]?[A-Za-z]{2}\d{7}\b/gi],
+
+    /* NPI (labeled) */
+    ['NPI', /\bNPI[-: #]?\d{10}\b/gi],
+
+    /* Medical record numbers with labels */
+    ['MEDICAL_ID', /\b(?:MRN|MED|PAT|PID)[-_:# ]?\d{4,10}\b/gi],
+
+    /* SSN */
+    ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
+
+    /* Credit card */
+    ['CARD', /\b(?:\d{4}[ \-]?){3}\d{4}\b/g],
+    ['CARD', /\b3[47]\d{2}[ \-]?\d{6}[ \-]?\d{5}\b/g],
+
+    /* Dates — MM/DD/YYYY or DD/MM/YYYY */
+    ['DATE', /\b\d{1,2}[\/\-]\d{1,2}[\/\-](?:19|20)\d{2}\b/g],
+    /* ISO YYYY-MM-DD */
+    ['DATE', /\b(?:19|20)\d{2}-(?:0?[1-9]|1[0-2])-(?:0?[1-9]|[12]\d|3[01])\b/g],
+    /* Month DD, YYYY */
+    ['DATE', /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+(?:19|20)\d{2}\b/gi],
+
+    /* US phones */
+    ['PHONE', /\+\d{1,3}[\s.\-]?\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}/g],
+    ['PHONE', /\b\(\d{3}\)[\s.\-]?\d{3}[\s.\-]?\d{4}\b/g],
+    ['PHONE', /\b\d{3}[\s.\-]\d{3}[\s.\-]\d{4}\b/g],
+    ['PHONE', /\b\d{3}\.\d{3}\.\d{4}\b/g],
+
+    /* ZIP codes */
+    ['ZIP', /\b\d{5}-\d{4}\b/g],
+    ['ZIP', /\b\d{5}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No PHI detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No SSNs, emails, phones, dates or medical IDs detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'MRN-123456 SSN 123-45-6789 DOB 03/15/1978 phone 555-123-4567 jane@clinic.com';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>

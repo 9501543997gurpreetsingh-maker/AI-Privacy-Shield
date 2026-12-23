@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free ChatGPT PII Scrubber — Mask Sensitive Data &amp; API Keys Locally</title>
+<meta name="description" content="Free ChatGPT PII Scrubber. Mask emails, phone numbers, PAN, Aadhaar, SSNs, credit cards and sk- API keys before you paste prompts into ChatGPT. 100% client-side — nothing leaves your browser.">
+<meta name="keywords" content="ChatGPT PII scrubber, mask sensitive data before ChatGPT, hide API keys in ChatGPT, anonymize ChatGPT prompts, PII redaction tool, scrub personal data AI, ChatGPT privacy tool">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/chatgpt-pii-scrubber.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/chatgpt-pii-scrubber.html">
+<meta property="og:title" content="Free ChatGPT PII Scrubber — Mask Sensitive Data &amp; API Keys Locally">
+<meta property="og:description" content="Mask emails, phones, PAN, Aadhaar, SSNs, credit cards and sk- API keys before pasting into ChatGPT. Runs 100% in your browser.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free ChatGPT PII Scrubber — Mask Sensitive Data &amp; API Keys Locally">
+<meta name="twitter:description" content="Mask emails, phones, PAN, Aadhaar, SSNs, credit cards and sk- API keys before pasting into ChatGPT. Runs 100% in your browser.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is the ChatGPT PII Scrubber really free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The mini scrubber on this page is completely free and requires no sign-up, no account and no payment. It masks up to 100 characters per run, which is enough for short prompts, error messages, support tickets and code snippets. If you need to scrub long documents, multi-paragraph prompts or an unlimited number of runs, you can unlock unlimited scrubbing with a $9 Day Pass or the $199/mo Enterprise plan from the upgrade button on this page."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does my data ever leave my browser when I scrub a prompt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The ChatGPT PII Scrubber on this page runs entirely in your browser using client-side JavaScript. There is no network request, no analytics call and no logging of your prompt text. The masking happens in the same tab you are reading right now, so your emails, phone numbers, PAN, Aadhaar, SSNs, credit card numbers and sk- API keys never touch a server. You can verify this by opening your browser DevTools, switching to the Network tab and watching that zero requests are made while you type or click Scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which types of sensitive data does the scrubber mask?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The scrubber detects and replaces seven categories of sensitive data: email addresses, phone numbers (international, US and Indian formats), PAN cards, Aadhaar numbers, US Social Security Numbers, credit and debit card numbers including American Express, and API keys and secrets such as OpenAI sk- keys, AWS access key IDs, GitHub tokens and Slack tokens. Each match is replaced with a numbered placeholder like [EMAIL_1], [PAN_1] or [API_KEY_1] so you can keep track of what was redacted without exposing the original value."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I hide API keys like sk-... before pasting into ChatGPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Paste your snippet into the scrubber box above. Any string that begins with sk- and is followed by a long run of alphanumeric characters is automatically replaced with [API_KEY_1]. The same applies to AWS keys starting with AKIA, GitHub tokens starting with ghp_ or gho_, and Slack tokens starting with xoxb. Never paste a live secret into any AI chat, even a scrubbed one. Always rotate the key afterwards in your provider dashboard, because a key that was ever exposed in a clipboard, a screenshot or a browser history entry should be considered compromised."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will masking PII break my prompt or reduce the quality of ChatGPT's answer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In almost every case, no. Large language models reason about structure and intent, not literal identity. Replacing a real email with [EMAIL_1] or a customer name with [NAME_1] gives the model exactly the same task with none of the liability. For best results, keep placeholders consistent across a conversation, add one line of context such as 'the tokens in brackets are redacted placeholders', and re-hydrate the answer locally using your own mapping table after the model replies."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-1 md:flex">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="chatgpt-pii-scrubber.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">PII Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 md:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 md:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">PII Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Unlimited Scrubing</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-lock text-[10px]"></i> 100% Client-Side · No Upload · No Logs
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        Free ChatGPT PII Scrubber
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Mask Sensitive Data &amp; API Keys Locally</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Before you paste a customer ticket, a log line or a code snippet into ChatGPT, run it through this free
+        <strong class="font-semibold text-slate-200">PII scrubber</strong>. It instantly redacts emails, phone numbers,
+        PAN and Aadhaar numbers, SSNs, credit cards and <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">sk-</code>
+        API keys — entirely inside your browser. Nothing is uploaded, stored or shared.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Try the Free Scrubber
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No sign-up required · Works offline · Open the Network tab and verify zero requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-user-shield text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">Mini PII Scrubber — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · runs locally in this tab</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Your prompt / snippet</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="Paste up to 100 characters, e.g. Email riya@example.com, PAN ABCDE1234F, key sk-abc1234567890xyz"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Scrub Now
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Text
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Scrubbed output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No sensitive data detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Need to scrub full documents, bulk prompt batches, CSV exports or team-wide workflows? Unlock unlimited
+              scrubbing, custom regex rules, a persistent placeholder map and audit-safe local history.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Scrubbing — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Always rotate any API key that has ever been pasted into a chat, an issue tracker or a screenshot — masking prevents exposure, it does not revoke an already-leaked secret.
+  </p>
+</section>
+
+<!-- ================= WHY SECTION ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Why You Must Scrub PII Before Using ChatGPT</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Every time you paste a real customer email, a support ticket, a payroll spreadsheet row or an
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">sk-</code> key into
+          ChatGPT, you are handing a third party a copy of data you are legally responsible for. Prompts are transmitted to
+          remote inference servers, may be retained for abuse monitoring, may be reviewed by human moderators, and in many
+          consumer plans may be used to improve future models. Once a prompt leaves your clipboard, you have lost control of
+          the copy.
+        </p>
+        <p>
+          The regulatory exposure is real and growing. <strong class="text-slate-200">GDPR</strong> Article 32 requires
+          appropriate technical measures to protect personal data, and transferring identifiable records to a processor
+          without a lawful basis is a reportable event. India's <strong class="text-slate-200">DPDP Act, 2023</strong>
+          treats Aadhaar numbers, PAN and contact details as sensitive personal data with consent and minimisation duties.
+          <strong class="text-slate-200">HIPAA</strong> forbids sending protected health information to a vendor without a
+          signed Business Associate Agreement, and a chat window is not a BAA. <strong class="text-slate-200">PCI-DSS</strong>
+          prohibits card numbers appearing anywhere outside a scoped, encrypted environment — including a prompt.
+        </p>
+        <p>
+          There is a second, sharper risk: <strong class="text-slate-200">credential leakage</strong>. Developers paste
+          broken code and stack traces into ChatGPT dozens of times a week. Those snippets frequently contain
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">sk-</code> OpenAI keys,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">AKIA</code> AWS access
+          keys, GitHub tokens and database connection strings. Bots and malicious browser extensions scrape chat
+          interfaces, and a leaked key can be drained within minutes. Masking these strings before they ever reach a chat
+          box is the cheapest security control you will ever deploy.
+        </p>
+        <p>
+          Scrubbing is also just good hygiene. Analysts who work with anonymised prompts report better, not worse, model
+          output: the model focuses on structure, intent and logic rather than on irrelevant identity strings. Replacing
+          <em>“Priya Nair, priya.nair@acme-corp.com, +91 98765 43210”</em> with
+          <em>“Customer A, [EMAIL_1], [PHONE_1]”</em> preserves the entire reasoning problem while removing the liability.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">What Counts as PII in a ChatGPT Prompt?</h3>
+      <p class="mt-3 text-[15px] leading-relaxed text-slate-400">
+        Sensitive data hides in places you would not expect. It is rarely a clean database row — it is a stack trace with a
+        user ID, a log line with a session token, a screenshot of a spreadsheet, a Jira ticket pasted wholesale.
+      </p>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-envelope"></i> Contact identifiers</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Email addresses, phone numbers, WhatsApp numbers, physical addresses, IP addresses, device IDs.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-id-card"></i> Government IDs</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">PAN (<span class="font-mono text-slate-300">ABCDE1234F</span>), Aadhaar (12 digits), SSN (<span class="font-mono text-slate-300">123-45-6789</span>), passport and driving licence numbers.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-regular fa-credit-card"></i> Financial data</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Credit and debit card numbers, CVV, IBAN, UPI IDs, bank account numbers, transaction references.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-key"></i> Secrets &amp; credentials</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">OpenAI <span class="font-mono text-slate-300">sk-…</span> keys, AWS <span class="font-mono text-slate-300">AKIA…</span> keys, GitHub <span class="font-mono text-slate-300">ghp_…</span> tokens, Slack tokens, bearer tokens, database URLs with passwords.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> What this tool masks</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Email addresses</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Phone numbers (US, India, international)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> PAN card numbers</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Aadhaar numbers</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> US Social Security Numbers</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Credit &amp; debit cards (incl. Amex)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> API keys — <span class="font-mono text-emerald-300">sk-</span>, <span class="font-mono text-emerald-300">AKIA</span>, <span class="font-mono text-emerald-300">ghp_</span>, <span class="font-mono text-emerald-300">xoxb-</span></li>
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Privacy by architecture</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          This page has no backend. The masking logic is plain JavaScript executed by your own CPU. There are no cookies,
+          no fingerprinting scripts and no server-side logging of your prompt text. Close the tab and the data is gone.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= STEP BY STEP ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Step-by-Step Guide to Anonymizing ChatGPT Prompts</h2>
+    <p class="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-400">
+      Follow this seven-step workflow and you can use ChatGPT, Claude, Gemini or any other assistant on real work without
+      leaking a single identifiable record.
+    </p>
+
+    <ol class="mt-8 grid gap-4 md:grid-cols-2">
+      <li class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+        <div class="flex items-start gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm font-bold text-emerald-400 ring-1 ring-emerald-500/30">1</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">Collect the raw prompt, but don't paste it yet</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Copy your ticket, log line, code snippet or spreadsheet cell into a local scratch buffer first. Treat the clipboard as a staging area — nothing goes into a chat window until it has been processed.</p>
+          </div>
+        </div>
+      </li>
+      <li class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+        <div class="flex items-start gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm font-bold text-emerald-400 ring-1 ring-emerald-500/30">2</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">Identify every sensitive token by hand first</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Scan for names, emails, phone numbers, PAN, Aadhaar, SSNs, card numbers, API keys, internal hostnames, customer IDs and order numbers. Build the habit — automated tools catch patterns, but you know your business context.</p>
+          </div>
+        </div>
+      </li>
+      <li class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+        <div class="flex items-start gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm font-bold text-emerald-400 ring-1 ring-emerald-500/30">3</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">Run it through the scrubber above</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Paste up to 100 characters into the free box and click <em>Scrub Now</em>. Every match is replaced with a numbered placeholder such as <span class="font-mono text-emerald-300">[EMAIL_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span> or <span class="font-mono text-emerald-300">[API_KEY_1]</span>. For longer content, unlock the unlimited tier.</p>
+          </div>
+        </div>
+      </li>
+      <li class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+        <div class="flex items-start gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm font-bold text-emerald-400 ring-1 ring-emerald-500/30">4</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">Keep a local mapping key — never in the chat</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Write down <span class="font-mono text-emerald-300">[EMAIL_1] = priya.nair@acme-corp.com</span> in a local file, a password manager note or a private spreadsheet. That mapping is the only thing that lets you re-identify the model's answer later — and it never leaves your machine.</p>
+          </div>
+        </div>
+      </li>
+      <li class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+        <div class="flex items-start gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm font-bold text-emerald-400 ring-1 ring-emerald-500/30">5</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">Add one line of placeholder context</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Start your prompt with: <em>“Tokens in square brackets are redacted placeholders — treat them as the real values.”</em> This single sentence dramatically improves answer quality and stops the model from asking you to “provide a valid email”.</p>
+          </div>
+        </div>
+      </li>
+      <li class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+        <div class="flex items-start gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm font-bold text-emerald-400 ring-1 ring-emerald-500/30">6</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">Re-hydrate the response locally</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-400">When ChatGPT replies, paste the answer into your local document and reverse the mapping. The model never saw the real value, but you end up with a fully personalised, ready-to-send result.</p>
+          </div>
+        </div>
+      </li>
+      <li class="rounded-xl border border-slate-800 bg-slate-900/50 p-5 md:col-span-2">
+        <div class="flex items-start gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm font-bold text-emerald-400 ring-1 ring-emerald-500/30">7</span>
+          <div>
+            <h3 class="text-sm font-bold text-white">Rotate anything that touched a clipboard</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-400">
+              If a live API key, password or token was ever copied — even if you deleted it before sending — rotate it.
+              Clipboard managers, browser history, crash reports and screen-recording tools all retain copies. Scrubbing
+              prevents new exposure; rotation remediates old exposure. Pair both with the free Chrome extension, which
+              intercepts your paste and scrubs automatically before the text reaches chat.openai.com.
+            </p>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+  <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">ChatGPT PII Scrubber — Frequently Asked Questions</h2>
+  <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+    Everything you need to know about masking sensitive data before you paste it into ChatGPT.
+  </p>
+
+  <div class="mt-9 space-y-4">
+    <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+        <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is the ChatGPT PII Scrubber really free?</span>
+        <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+      </summary>
+      <p class="mt-3 text-sm leading-relaxed text-slate-400">
+        Yes. The mini scrubber on this page is completely free and needs no sign-up, no account and no payment. It masks
+        up to 100 characters per run, which is enough for short prompts, error messages, support tickets and code
+        snippets. If you need to scrub long documents, multi-paragraph prompts or unlimited runs, unlock unlimited
+        scrubbing with a <strong class="text-slate-200">$9 Day Pass</strong> or the
+        <strong class="text-slate-200">$199/mo Enterprise</strong> plan using the upgrade button above.
+      </p>
+    </details>
+
+    <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+        <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does my data ever leave my browser when I scrub a prompt?</span>
+        <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+      </summary>
+      <p class="mt-3 text-sm leading-relaxed text-slate-400">
+        No. The ChatGPT PII Scrubber runs entirely in your browser using client-side JavaScript. There is no network
+        request, no analytics call and no logging of your prompt text. The masking happens in the same tab you are reading
+        right now, so your emails, phone numbers, PAN, Aadhaar, SSNs, card numbers and
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">sk-</code> API keys never
+        touch a server. Open DevTools, switch to the Network tab and watch that zero requests fire while you type or click
+        Scrub.
+      </p>
+    </details>
+
+    <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+        <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Which types of sensitive data does the scrubber mask?</span>
+        <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+      </summary>
+      <p class="mt-3 text-sm leading-relaxed text-slate-400">
+        Seven categories: email addresses, phone numbers (international, US and Indian formats), PAN cards, Aadhaar
+        numbers, US Social Security Numbers, credit and debit card numbers including American Express, and API keys and
+        secrets such as OpenAI <span class="font-mono text-emerald-300">sk-</span> keys, AWS
+        <span class="font-mono text-emerald-300">AKIA</span> access key IDs, GitHub tokens and Slack tokens. Each match is
+        replaced with a numbered placeholder like <span class="font-mono text-emerald-300">[EMAIL_1]</span> or
+        <span class="font-mono text-emerald-300">[API_KEY_1]</span>, so you can track what was redacted without exposing
+        the original value.
+      </p>
+    </details>
+
+    <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+        <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>How do I hide API keys like sk-... before pasting into ChatGPT?</span>
+        <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+      </summary>
+      <p class="mt-3 text-sm leading-relaxed text-slate-400">
+        Paste your snippet into the scrubber box above. Any string beginning with
+        <span class="font-mono text-emerald-300">sk-</span> followed by a long run of alphanumeric characters is
+        automatically replaced with <span class="font-mono text-emerald-300">[API_KEY_1]</span>. The same applies to AWS
+        keys starting with <span class="font-mono text-emerald-300">AKIA</span>, GitHub tokens starting with
+        <span class="font-mono text-emerald-300">ghp_</span> and Slack tokens starting with
+        <span class="font-mono text-emerald-300">xoxb-</span>. Never paste a live secret into any AI chat, even a scrubbed
+        one — and always rotate the key afterwards in your provider dashboard, because a key that was ever exposed in a
+        clipboard, screenshot or browser history should be treated as compromised.
+      </p>
+    </details>
+
+    <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+        <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Will masking PII break my prompt or reduce the quality of ChatGPT's answer?</span>
+        <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+      </summary>
+      <p class="mt-3 text-sm leading-relaxed text-slate-400">
+        In almost every case, no. Large language models reason about structure and intent, not literal identity.
+        Replacing a real email with <span class="font-mono text-emerald-300">[EMAIL_1]</span> or a customer name with
+        <span class="font-mono text-emerald-300">[NAME_1]</span> gives the model exactly the same task with none of the
+        liability. For best results, keep placeholders consistent across a conversation, add one line of context such as
+        “the tokens in brackets are redacted placeholders”, and re-hydrate the answer locally using your own mapping table
+        after the model replies.
+      </p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-shield-halved text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Stop leaking PII into AI chats today</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time scrubbing, or upgrade to unlimited redaction for long
+      prompts, bulk batches and team workflows.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Scrubbing — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Client-side tools that keep personal data and API keys out of AI chat windows. Built for developers, support
+          teams and privacy-conscious professionals.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-emerald-400 transition hover:text-emerald-300">PII Scrubber</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+        <a href="AIPrivacyShield-Extension.zip" download class="text-slate-400 transition hover:text-emerald-400">Chrome Extension</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- Scrubber ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    EMAIL:   'Email',
+    PHONE:   'Phone',
+    PAN:     'PAN',
+    AADHAAR: 'Aadhaar',
+    SSN:     'SSN',
+    CARD:    'Card',
+    API_KEY: 'API key'
+  };
+
+  /* Order matters: longest / most specific patterns first */
+  var PATTERNS = [
+    /* API keys & secrets */
+    ['API_KEY', /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_\-]{16,}\b/g],
+    ['API_KEY', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],
+    ['API_KEY', /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g],
+    ['API_KEY', /\bxox[baprs]-[A-Za-z0-9\-]{10,}\b/g],
+
+    /* Emails */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+
+    /* Payment cards */
+    ['CARD', /\b(?:\d{4}[ \-]?){3}\d{4}\b/g],
+    ['CARD', /\b3[47]\d{2}[ \-]?\d{6}[ \-]?\d{5}\b/g],
+
+    /* Aadhaar (12 digits, optional spacing) */
+    ['AADHAAR', /\b\d{4}[ \-]?\d{4}[ \-]?\d{4}\b/g],
+
+    /* PAN */
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+
+    /* US SSN */
+    ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
+
+    /* Phones */
+    ['PHONE', /\+\d{1,3}[\s.\-]?\(?\d{2,5}\)?[\s.\-]?\d{3,5}[\s.\-]?\d{3,5}/g],
+    ['PHONE', /\b\(\d{3}\)[\s.\-]?\d{3}[\s.\-]?\d{4}\b/g],
+    ['PHONE', /\b\d{3}[\s.\-]\d{3}[\s.\-]\d{4}\b/g],
+    ['PHONE', /\b\d{5}[\s.\-]\d{5}\b/g],
+    ['PHONE', /\b\d{10}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function (match) {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No sensitive data detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No PII or API keys detected in this snippet.</span>';
+      return;
+    }
+
+    var html = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+
+    statsEl.innerHTML = html;
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'Call +91 98765 43210, email riya@example.com, PAN ABCDE1234F, key sk-abc1234567890xyz';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>

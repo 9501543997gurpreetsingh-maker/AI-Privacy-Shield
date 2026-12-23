@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Privacy Shield — 100% Client-Side AI Prompt PII & Secret Scrubber</title>
+  <meta name="description" content="Mask emails, phones, PAN, Aadhaar, UPI, cards, IPs, and API keys before sending prompts to AI. 100% client-side, zero-server, DPDP/GDPR compliant.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    textarea { scrollbar-width: thin; scrollbar-color: #1e293b #0f172a; }
+    .toggle-checkbox:checked { right: 0; border-color: #34d399; }
+    .toggle-checkbox:checked + .toggle-label { background-color: #059669; }
+    .glass-panel { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid #1e293b; }
+    .glow-emerald { box-shadow: 0 0 15px rgba(52, 211, 153, 0.15); }
+    .glow-cyan { box-shadow: 0 0 15px rgba(34, 211, 238, 0.15); }
+    .transition-smooth { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    .locked { opacity: 0.55; pointer-events: none; filter: grayscale(0.4); }
+    .lock-badge { position: absolute; top: 6px; right: 8px; font-size: 10px; background: #7c2d12; color: #fdba74; padding: 1px 6px; border-radius: 999px; border: 1px solid #9a3412; }
+    .char-counter.warn { color: #f87171; font-weight: 600; }
+    .char-counter.ok { color: #94a3b8; }
+    .flash-upgrade { animation: flashUpgrade 1.2s ease-in-out; }
+    @keyframes flashUpgrade { 0%,100% { box-shadow: 0 0 0 0 rgba(251,191,36,0); } 50% { box-shadow: 0 0 0 4px rgba(251,191,36,0.4); } }
+    .warning-banner { animation: bannerPulse 2s infinite; }
+    @keyframes bannerPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); border-color: #dc2626; } 50% { box-shadow: 0 0 12px 2px rgba(239,68,68,0.5); border-color: #f87171; } }
+    .pro-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(2px); border-radius: 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; padding: 1rem; text-align: center; }
+    .spinner { border: 2px solid #1e293b; border-top: 2px solid #34d399; border-radius: 50%; width: 16px; height: 16px; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .best-value { position: relative; }
+    .best-value::before { content: "BEST VALUE"; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: linear-gradient(to right, #059669, #0891b2); color: white; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: 1px; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .fa-chevron-down { transform: rotate(180deg); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 min-h-screen flex flex-col">
+
+  <!-- Top Trust Banner -->
+  <div class="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-cyan-950/80 border-b border-emerald-800/40 text-emerald-300 text-xs sm:text-sm font-medium py-2.5 px-4 text-center flex items-center justify-center gap-2 backdrop-blur-md">
+    <i class="fas fa-shield-alt text-emerald-400 text-base"></i>
+    <span>100% Zero-Server & DPDP/GDPR Compliant — Your Company Data Never Leaves Your Browser</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-800/80 pb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-900/40">
+          <i class="fas fa-shield-halved text-slate-950 text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 flex-wrap">
+            <span class="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">AI Privacy Shield</span>
+            <span class="text-[10px] font-mono bg-slate-800 px-2 py-0.5 rounded-full text-slate-400 border border-slate-700">v4.0</span>
+            <span id="planBadge" class="text-[10px] font-semibold bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full border border-slate-700 uppercase tracking-wider">Free Trial</span>
+          </h1>
+          <p class="text-slate-400 text-xs mt-0.5 flex items-center gap-2">
+            <i class="fas fa-lock text-cyan-500"></i> PII & Secret Scrubber — 100% Client-Side
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <button id="openLicenseBtn" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-800/60 px-4 py-2 rounded-lg font-semibold transition-smooth flex items-center gap-2 text-xs">
+          <i class="fas fa-key"></i> Activate License Key
+        </button>
+        <a href="https://gurpreet48.gumroad.com/l/riplhk" target="_blank" rel="noopener" class="bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white px-4 py-2 rounded-lg font-semibold transition-smooth flex items-center gap-2 shadow-lg shadow-emerald-900/30 text-xs">
+          <i class="fas fa-arrow-up-right-from-square"></i> Upgrade to Enterprise ($199/mo)
+        </a>
+      </div>
+    </header>
+
+    <!-- Free Limit Warning Banner -->
+    <div id="limitWarningBanner" class="hidden bg-amber-950/90 border-2 border-amber-500 rounded-xl p-4 warning-banner">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-3">
+          <i class="fas fa-lock text-amber-400 text-xl"></i>
+          <div>
+            <p class="text-amber-100 font-semibold text-sm">🔒 Free Trial Limit (100 chars) Reached!</p>
+            <p class="text-amber-200/80 text-xs mt-0.5">Get a $9 Day Pass or $199/mo Enterprise License for Unlimited Scrubbing.</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <a href="https://gurpreet48.gumroad.com/l/zkcqw" target="_blank" rel="noopener" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-lg text-xs font-bold transition-smooth flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fas fa-bolt"></i> $9 Day Pass
+          </a>
+          <a href="https://gurpreet48.gumroad.com/l/riplhk" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold transition-smooth flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fas fa-arrow-up"></i> $199/mo
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Toggles -->
+    <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-wrap items-center gap-6 justify-between glow-emerald">
+      <div class="flex items-center gap-2 text-slate-300 font-medium text-sm">
+        <i class="fas fa-sliders-h text-emerald-400"></i> Active Filters
+      </div>
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+        <label class="flex items-center gap-3 cursor-pointer group">
+          <span class="text-xs sm:text-sm text-slate-300 group-hover:text-emerald-300 transition-smooth flex items-center gap-1.5">
+            <i class="fas fa-envelope text-slate-500 text-xs"></i> Emails
+          </span>
+          <div class="relative inline-block w-10 align-middle select-none">
+            <input type="checkbox" id="toggleEmail" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer transition-smooth z-10" style="left:0; transition: left 0.2s;">
+            <label for="toggleEmail" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-700 cursor-pointer transition-smooth"></label>
+          </div>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer group">
+          <span class="text-xs sm:text-sm text-slate-300 group-hover:text-emerald-300 transition-smooth flex items-center gap-1.5">
+            <i class="fas fa-phone text-slate-500 text-xs"></i> Phones
+          </span>
+          <div class="relative inline-block w-10 align-middle select-none">
+            <input type="checkbox" id="togglePhone" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer transition-smooth z-10" style="left:0; transition: left 0.2s;">
+            <label for="togglePhone" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-700 cursor-pointer transition-smooth"></label>
+          </div>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer group">
+          <span class="text-xs sm:text-sm text-slate-300 group-hover:text-emerald-300 transition-smooth flex items-center gap-1.5">
+            <i class="fas fa-id-card text-slate-500 text-xs"></i> Financial & Gov IDs
+          </span>
+          <div class="relative inline-block w-10 align-middle select-none">
+            <input type="checkbox" id="toggleFinancial" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer transition-smooth z-10" style="left:0; transition: left 0.2s;">
+            <label for="toggleFinancial" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-700 cursor-pointer transition-smooth"></label>
+          </div>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer group">
+          <span class="text-xs sm:text-sm text-slate-300 group-hover:text-emerald-300 transition-smooth flex items-center gap-1.5">
+            <i class="fas fa-key text-slate-500 text-xs"></i> API Keys / Secrets
+          </span>
+          <div class="relative inline-block w-10 align-middle select-none">
+            <input type="checkbox" id="toggleSecrets" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer transition-smooth z-10" style="left:0; transition: left 0.2s;">
+            <label for="toggleSecrets" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-700 cursor-pointer transition-smooth"></label>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Two-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Left: Raw Text -->
+      <div class="glass-panel rounded-2xl p-5 flex flex-col h-[460px] glow-emerald border-emerald-900/40">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <i class="fas fa-file-alt text-emerald-400"></i> Raw Confidential Text
+          </h2>
+          <button id="loadSampleBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-800/50 px-3 py-1.5 rounded-lg transition-smooth flex items-center gap-1.5">
+            <i class="fas fa-flask"></i> Load Sample Data
+          </button>
+        </div>
+        <textarea id="rawInput" placeholder="Paste your sensitive text here...&#10;&#10;e.g.,&#10;Contact john.doe@acme.com or +1-555-123-4567&#10;Card: 4111 1111 1111 1111&#10;PAN: ABCDE1234F&#10;API: sk-proj-abc123..." class="w-full flex-1 bg-slate-950/70 border border-slate-700/80 rounded-xl p-4 text-sm text-slate-200 font-mono resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/60 transition-smooth placeholder:text-slate-600"></textarea>
+        <div class="mt-3 flex items-center justify-between text-xs">
+          <span><i class="fas fa-robot mr-1 text-slate-500"></i> <span class="text-slate-500">Auto-scrubs on type</span></span>
+          <span id="charCounter" class="char-counter ok">0 / 100 chars — Free Trial Limit</span>
+        </div>
+      </div>
+
+      <!-- Right: Sanitized Output -->
+      <div class="glass-panel rounded-2xl p-5 flex flex-col h-[460px] glow-cyan border-cyan-900/40">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <i class="fas fa-shield-alt text-cyan-400"></i> Sanitized AI-Safe Prompt
+            <span id="maskedBadge" class="ml-2 text-[10px] bg-cyan-950 text-cyan-400 px-2 py-0.5 rounded-full border border-cyan-800/60 font-mono">0 masked</span>
+          </h2>
+          <button id="copySafeBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-800/50 px-3 py-1.5 rounded-lg transition-smooth flex items-center gap-1.5">
+            <i class="fas fa-copy"></i> Copy Safe Prompt
+          </button>
+        </div>
+        <textarea id="safeOutput" readonly placeholder="Sanitized text appears here..." class="w-full flex-1 bg-slate-950/70 border border-slate-700/80 rounded-xl p-4 text-sm text-slate-200 font-mono resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500/60 transition-smooth placeholder:text-slate-600"></textarea>
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+          <span><i class="fas fa-lock mr-1 text-cyan-500"></i> Placeholders in RAM only</span>
+          <span id="charCountSafe">0 chars</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chrome Extension Download Banner -->
+    <div class="glass-panel rounded-2xl p-5 sm:p-6 glow-cyan border-cyan-900/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-cyan-950/60 border border-cyan-800/60 flex items-center justify-center flex-shrink-0">
+          <i class="fab fa-chrome text-cyan-400 text-xl"></i>
+        </div>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
+            <i class="fas fa-puzzle-piece text-cyan-400"></i> Free Chrome Extension
+            <span class="text-[9px] bg-emerald-950 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-800 uppercase tracking-wider">New</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Scrub sensitive data directly inside ChatGPT, Claude, Gemini, and any web textarea — without leaving the page.</p>
+        </div>
+      </div>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white px-5 py-2.5 rounded-lg font-semibold text-sm shadow-lg shadow-cyan-900/30 transition-smooth whitespace-nowrap">
+        <i class="fas fa-download"></i> Download Extension
+      </a>
+    </div>
+
+    <!-- Locked Enterprise-Only Features -->
+    <div class="glass-panel rounded-2xl p-5 sm:p-6 border-amber-900/30 relative">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+          <i class="fas fa-crown text-amber-400"></i> Pro Features
+        </h2>
+        <button id="openLicenseBtn2" class="text-xs bg-amber-900/40 hover:bg-amber-800/50 text-amber-300 border border-amber-700/60 px-3 py-1.5 rounded-lg transition-smooth flex items-center gap-1.5">
+          <i class="fas fa-unlock"></i> Unlock Pro
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div id="customWordsWrapper" class="relative p-4 rounded-xl border border-slate-800 bg-slate-900/40 locked">
+          <span class="lock-badge">🔒 Pro Only</span>
+          <label class="text-xs text-slate-400 font-medium mb-2 flex items-center gap-1.5">
+            <i class="fas fa-mask text-amber-500"></i> Custom Secret Words / Regex
+          </label>
+          <input id="customWordsInput" type="text" placeholder="e.g., AcmeCorp, ProjectFalcon, \bconfidential\b" class="w-full bg-slate-950/80 border border-slate-700/80 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500/60 transition-smooth placeholder:text-slate-600 mb-2">
+          <p class="text-[10px] text-slate-500">Comma-separated words or valid regex patterns to mask as [CUSTOM_N].</p>
+        </div>
+        <div id="auditWrapper" class="relative p-4 rounded-xl border border-slate-800 bg-slate-900/40 locked flex flex-col justify-between">
+          <span class="lock-badge">🔒 Pro Only</span>
+          <div>
+            <label class="text-xs text-slate-400 font-medium mb-2 flex items-center gap-1.5">
+              <i class="fas fa-file-shield text-amber-500"></i> Download DPDP Audit Proof (.txt)
+            </label>
+            <p class="text-[11px] text-slate-500 mb-3">Generates a timestamped compliance certificate proving zero server transmission.</p>
+          </div>
+          <button id="downloadAuditBtn" class="w-full py-2 rounded-lg bg-amber-700/70 hover:bg-amber-600/80 text-white text-xs font-semibold transition-smooth flex items-center justify-center gap-2">
+            <i class="fas fa-download"></i> Download Audit Proof
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Re-Hydrator Section -->
+    <div class="glass-panel rounded-2xl p-5 sm:p-6 glow-emerald border-emerald-900/30 relative">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+          <i class="fas fa-rotate-left text-emerald-400"></i> 1-Click Response Re-Hydrator
+          <span id="rehydrateProBadge" class="hidden text-[10px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded-full border border-amber-800/60 font-mono uppercase tracking-wider">Pro</span>
+        </h2>
+        <button id="restoreBtn" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg transition-smooth flex items-center gap-2 font-medium shadow-lg shadow-emerald-900/30">
+          <i class="fas fa-wand-magic-sparkles"></i> Restore Original Values
+        </button>
+      </div>
+      <div class="relative">
+        <div id="rehydrateOverlay" class="hidden pro-overlay">
+          <i class="fas fa-lock text-amber-400 text-3xl mb-3"></i>
+          <p class="text-amber-200 font-semibold text-sm mb-1">Free Trial: Restore Limited to 1 Item</p>
+          <p class="text-slate-400 text-xs mb-4 max-w-xs">Upgrade to unlock full re-hydration of all placeholders.</p>
+          <div class="flex gap-2">
+            <a href="https://gurpreet48.gumroad.com/l/zkcqw" target="_blank" rel="noopener" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-smooth flex items-center gap-1.5">
+              <i class="fas fa-bolt"></i> $9 Day Pass
+            </a>
+            <a href="https://gurpreet48.gumroad.com/l/riplhk" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-smooth flex items-center gap-1.5">
+              <i class="fas fa-key"></i> Unlock Pro
+            </a>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-slate-500 mb-1.5 block flex items-center gap-1"><i class="fas fa-paste"></i> Paste AI Response (with placeholders)</label>
+            <textarea id="aiResponseInput" placeholder="Paste AI response containing [EMAIL_1], [PAN_1], etc..." class="w-full h-32 bg-slate-950/70 border border-slate-700/80 rounded-xl p-3 text-sm text-slate-200 font-mono resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/60 transition-smooth placeholder:text-slate-600"></textarea>
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 mb-1.5 block flex items-center gap-1"><i class="fas fa-check-circle text-emerald-500"></i> Restored Output</label>
+            <textarea id="restoredOutput" readonly placeholder="Original values restored here..." class="w-full h-32 bg-slate-950/70 border border-slate-700/80 rounded-xl p-3 text-sm text-slate-200 font-mono resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/60 transition-smooth placeholder:text-slate-600"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="mt-3 text-xs text-slate-500 flex items-center gap-2 flex-wrap">
+        <i class="fas fa-database text-cyan-500"></i> Restoring from <code class="bg-slate-800 px-1.5 py-0.5 rounded text-cyan-400">window.piiMap</code> (in-memory only)
+        <span id="rehydrateLimitBadge" class="text-[10px] bg-slate-800 px-2 py-0.5 rounded-full text-slate-400">Free: 1-item limit</span>
+        <span id="mapSizeBadge" class="ml-auto text-[10px] bg-slate-800 px-2 py-0.5 rounded-full text-slate-400">0 entries</span>
+      </div>
+    </div>
+
+    <!-- Pricing Section (Decoy Strategy) -->
+    <section class="space-y-6 pt-4">
+      <div class="text-center">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-100">Pricing — Choose Your Shield</h2>
+        <p class="text-slate-400 text-sm mt-1">Free forever, or unlock unlimited scrubbing. Save 25%+ with Enterprise vs daily passes.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <!-- Free -->
+        <div class="glass-panel rounded-2xl p-6 border-slate-700/60 hover:border-emerald-700/40 transition-smooth flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg font-semibold text-slate-200">Free Forever</h3>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full border border-slate-700">Individual</span>
+          </div>
+          <p class="text-3xl font-bold text-white mb-4">$0<span class="text-sm font-normal text-slate-500">/month</span></p>
+          <ul class="space-y-2.5 text-sm text-slate-300 mb-6 flex-1">
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-500 text-xs mt-1"></i> Strict <strong>100-character</strong> prompt limit</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-500 text-xs mt-1"></i> Core PII filters (Email, Phone, IDs, Keys)</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-500 text-xs mt-1"></i> Re-hydrate up to <strong>1 item</strong></li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-500 text-xs mt-1"></i> 100% client-side, zero server calls</li>
+            <li class="flex items-start gap-2"><i class="fas fa-times-circle text-slate-600 text-xs mt-1"></i> <span class="text-slate-500">Custom words, audit proof, unlimited restore</span></li>
+          </ul>
+          <button class="w-full py-2.5 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 transition-smooth text-sm font-medium">Current Plan</button>
+        </div>
+
+        <!-- Day Pass -->
+        <div class="glass-panel rounded-2xl p-6 border-amber-800/40 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg font-semibold text-slate-100">24-Hour Pro Day Pass</h3>
+            <span class="text-xs bg-amber-950 text-amber-400 px-2.5 py-1 rounded-full border border-amber-800">Short</span>
+          </div>
+          <p class="text-3xl font-bold text-white mb-4">$9<span class="text-sm font-normal text-slate-400">/day</span></p>
+          <ul class="space-y-2.5 text-sm text-slate-300 mb-6 flex-1">
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-amber-400 text-xs mt-1"></i> Unlimited characters for <strong>24 hours</strong></li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-amber-400 text-xs mt-1"></i> Full unlimited re-hydration</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-amber-400 text-xs mt-1"></i> All core PII filters</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-amber-400 text-xs mt-1"></i> Auto-expires after 24h</li>
+            <li class="flex items-start gap-2"><i class="fas fa-times-circle text-slate-600 text-xs mt-1"></i> <span class="text-slate-500">Custom words & audit proof excluded</span></li>
+          </ul>
+          <a href="https://gurpreet48.gumroad.com/l/zkcqw" target="_blank" rel="noopener" class="w-full py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold text-center transition-smooth flex items-center justify-center gap-2">
+            <i class="fas fa-bolt"></i> Get $9 Day Pass
+          </a>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="glass-panel rounded-2xl p-6 border-emerald-700/50 relative overflow-hidden glow-emerald bg-gradient-to-br from-slate-900/90 to-emerald-950/20 flex flex-col best-value">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg font-semibold text-slate-100">Enterprise Team Shield</h3>
+            <span class="text-xs bg-emerald-950 text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-800">Team</span>
+          </div>
+          <p class="text-3xl font-bold text-white mb-1">$199<span class="text-sm font-normal text-slate-400">/month</span></p>
+          <p class="text-[11px] text-emerald-400 mb-4"><i class="fas fa-piggy-bank mr-1"></i> Save 25%+ vs daily pass</p>
+          <ul class="space-y-2.5 text-sm text-slate-200 mb-6 flex-1">
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-400 text-xs mt-1"></i> Everything in Free, plus:</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-400 text-xs mt-1"></i> <strong>Unlimited length</strong> (50,000+ chars)</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-400 text-xs mt-1"></i> <strong>Unlimited</strong> re-hydration of all placeholders</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-400 text-xs mt-1"></i> Custom secret words / regex masking</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-400 text-xs mt-1"></i> Download DPDP audit proof (.txt)</li>
+            <li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-400 text-xs mt-1"></i> Priority support & onboarding</li>
+          </ul>
+          <a href="https://gurpreet48.gumroad.com/l/riplhk" target="_blank" rel="noopener" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-smooth text-sm font-semibold shadow-lg shadow-emerald-900/40 flex items-center justify-center gap-2">
+            <i class="fas fa-arrow-up-right-from-square"></i> Get Enterprise License
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEO Guide -->
+    <section class="glass-panel rounded-2xl p-6 sm:p-8 glow-cyan border-cyan-900/30 space-y-5">
+      <div class="text-center">
+        <span class="text-xs text-cyan-400 bg-cyan-950/40 border border-cyan-800/60 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
+          <i class="fas fa-book-open"></i> SEO Guide
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-100 mt-3">How to safely use AI without leaking data</h2>
+        <p class="text-slate-400 text-sm mt-2 max-w-2xl mx-auto">A practical guide for teams using ChatGPT, Claude, Gemini, and any LLM in production workflows.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-emerald-400 mb-2"><i class="fas fa-1 mr-1.5"></i> Scrub before you paste</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Run every prompt through a PII scrubber like AI Privacy Shield before pasting into any AI chatbot. Replace emails, IDs, and API keys with tokens.</p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-cyan-400 mb-2"><i class="fas fa-2 mr-1.5"></i> Use placeholders consistently</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Stick to a consistent token scheme like <code class="bg-slate-800 px-1 rounded text-cyan-400">[EMAIL_1]</code> so you can reliably re-hydrate the AI's response locally in one click.</p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-emerald-400 mb-2"><i class="fas fa-3 mr-1.5"></i> Keep secrets in RAM only</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Never store original values on any server. Use browser-RAM-only dictionaries so closing the tab destroys the mapping permanently.</p>
+        </div>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-5">
+        <h3 class="text-sm font-semibold text-slate-100 mb-2"><i class="fas fa-scale-balanced text-emerald-400 mr-2"></i>Why this matters for DPDP & GDPR</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">India's DPDP Act 2023 and the EU GDPR both impose strict obligations when personal data is transmitted to third-party AI providers. Scrubbing PII at the browser layer eliminates the transmission entirely — converting a high-risk data transfer into a zero-risk, non-event. This is the single most effective technical control for AI usage compliance.</p>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="space-y-4">
+      <div class="text-center">
+        <span class="text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
+          <i class="fas fa-circle-question"></i> FAQs
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-100 mt-3">Frequently asked questions</h2>
+      </div>
+      <div class="space-y-2">
+        <details class="glass-panel rounded-xl p-4 border-slate-800 group">
+          <summary class="flex items-center justify-between text-sm font-medium text-slate-200">
+            <span><i class="fas fa-shield-halved text-emerald-400 mr-2"></i>Does my data ever leave my browser?</span>
+            <i class="fas fa-chevron-down text-slate-500 text-xs transition-smooth"></i>
+          </summary>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">No. All scrubbing happens in client-side JavaScript. Placeholder mappings live only in browser RAM (<code class="bg-slate-800 px-1 rounded text-cyan-400">window.piiMap</code>) and are destroyed when you close the tab. You can verify by opening DevTools → Network tab.</p>
+        </details>
+        <details class="glass-panel rounded-xl p-4 border-slate-800 group">
+          <summary class="flex items-center justify-between text-sm font-medium text-slate-200">
+            <span><i class="fas fa-bolt text-amber-400 mr-2"></i>What's the difference between the $9 Day Pass and $199 Enterprise?</span>
+            <i class="fas fa-chevron-down text-slate-500 text-xs transition-smooth"></i>
+          </summary>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">The Day Pass gives you 24 hours of unlimited scrubbing for urgent one-off tasks. Enterprise is a monthly subscription with everything unlimited plus Pro features: Custom Secret Words/Regex, DPDP Audit Proof downloads, and priority support. Enterprise saves 25%+ vs buying daily passes repeatedly.</p>
+        </details>
+        <details class="glass-panel rounded-xl p-4 border-slate-800 group">
+          <summary class="flex items-center justify-between text-sm font-medium text-slate-200">
+            <span><i class="fas fa-rotate-left text-cyan-400 mr-2"></i>How does the Re-Hydrator work?</span>
+            <i class="fas fa-chevron-down text-slate-500 text-xs transition-smooth"></i>
+          </summary>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">After the AI responds with placeholders like <code class="bg-slate-800 px-1 rounded text-cyan-400">[EMAIL_1]</code>, paste its response into the Re-Hydrator and click Restore. Placeholders are swapped back to the real values from your RAM-only dictionary — completely offline.</p>
+        </details>
+        <details class="glass-panel rounded-xl p-4 border-slate-800 group">
+          <summary class="flex items-center justify-between text-sm font-medium text-slate-200">
+            <span><i class="fas fa-key text-amber-400 mr-2"></i>How does license activation work?</span>
+            <i class="fas fa-chevron-down text-slate-500 text-xs transition-smooth"></i>
+          </summary>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">Purchase via Gumroad, then click "Activate License Key" and paste your key. Verification runs directly against Gumroad's official API. Day Passes auto-expire 24 hours after activation. Enterprise licenses re-verify every 24 hours to confirm your subscription is active.</p>
+        </details>
+        <details class="glass-panel rounded-xl p-4 border-slate-800 group">
+          <summary class="flex items-center justify-between text-sm font-medium text-slate-200">
+            <span><i class="fas fa-scale-balanced text-emerald-400 mr-2"></i>Is this DPDP Act 2023 and GDPR compliant?</span>
+            <i class="fas fa-chevron-down text-slate-500 text-xs transition-smooth"></i>
+          </summary>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">Yes — by architecture. Because no prompt content is transmitted to any server, there is no data processing, no cross-border transfer, and no data-fiduciary obligation for your prompt data. See our <a href="privacy.html" class="text-cyan-400 hover:underline">Privacy Policy</a> for details.</p>
+        </details>
+        <details class="glass-panel rounded-xl p-4 border-slate-800 group">
+          <summary class="flex items-center justify-between text-sm font-medium text-slate-200">
+            <span><i class="fab fa-chrome text-cyan-400 mr-2"></i>What is the Chrome Extension?</span>
+            <i class="fas fa-chevron-down text-slate-500 text-xs transition-smooth"></i>
+          </summary>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">A companion browser extension that lets you scrub sensitive data directly inside ChatGPT, Claude, Gemini, and any web textarea without copying back and forth. It's completely free to download and uses the same 100% client-side engine.</p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/80 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-shield-alt text-emerald-500"></i>
+        <span>© 2026 AI Privacy Shield. 100% Zero-Server & DPDP/GDPR Compliant.</span>
+      </div>
+      <div class="flex gap-6">
+        <a href="about.html" class="hover:text-emerald-400 transition-smooth">About</a>
+        <a href="privacy.html" class="hover:text-emerald-400 transition-smooth">Privacy</a>
+        <a href="contact.html" class="hover:text-emerald-400 transition-smooth">Contact</a>
+      </div>
+      <div class="flex items-center gap-1.5 text-slate-600">
+        <i class="fas fa-lock text-[10px]"></i> DPDP / GDPR Ready
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 pt-6 pb-4 border-t border-slate-800/80 text-center">
+  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Specialized AI Privacy & Redaction Tools</p>
+  <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-emerald-400">
+    <a href="chatgpt-pii-scrubber.html" class="hover:underline">ChatGPT PII Scrubber</a>
+    <a href="claude-pii-scrubber.html" class="hover:underline">Claude PII Scrubber</a>
+    <a href="gemini-pii-scrubber.html" class="hover:underline">Gemini PII Scrubber</a>
+    <a href="hide-api-keys-ai.html" class="hover:underline">Hide API Keys in AI</a>
+    <a href="dpdp-act-ai-compliance.html" class="hover:underline">DPDP Act 2023 Compliance</a>
+    <a href="redact-pan-aadhaar-online.html" class="hover:underline">Mask PAN & Aadhaar</a>
+    <a href="hipaa-ai-scrubber.html" class="hover:underline">HIPAA Medical Scrubber</a>
+    <a href="legal-document-redactor.html" class="hover:underline">Legal Contract Redactor</a>
+    <a href="hr-resume-anonymizer.html" class="hover:underline">HR Resume Anonymizer</a>
+    <a href="financial-data-masker-ai.html" class="hover:underline">Financial Data Masker</a>
+  </div>
+</div>
+  </footer>
+
+  <!-- License Modal -->
+  <div id="licenseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <i class="fas fa-key text-amber-400"></i> Activate License Key
+        </h3>
+        <button id="closeLicenseBtn" class="text-slate-400 hover:text-slate-200 transition-smooth"><i class="fas fa-times"></i></button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">Enter your Gumroad license key. Supports both <strong class="text-amber-300">$9 Day Pass</strong> (24h) and <strong class="text-emerald-300">$199 Enterprise</strong> (monthly).</p>
+      <input id="licenseInput" type="text" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-slate-100 font-mono mb-3 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500/60 transition-smooth">
+      <div id="licenseError" class="text-xs text-red-400 mb-3 hidden"><i class="fas fa-exclamation-circle mr-1"></i> <span id="licenseErrorText">Invalid license key. Please try again.</span></div>
+      <div id="licenseStatus" class="text-xs text-cyan-400 mb-3 hidden items-center gap-2"><span class="spinner"></span> <span>Verifying with Gumroad...</span></div>
+      <button id="activateLicenseBtn" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-amber-600 to-emerald-600 hover:from-amber-500 hover:to-emerald-500 text-white font-semibold text-sm transition-smooth flex items-center justify-center gap-2">
+        <i class="fas fa-unlock"></i> Activate
+      </button>
+      <div class="mt-3 flex gap-2">
+        <a href="https://gurpreet48.gumroad.com/l/zkcqw" target="_blank" rel="noopener" class="flex-1 text-center bg-amber-900/40 hover:bg-amber-800/50 text-amber-300 border border-amber-700/60 px-3 py-2 rounded-lg text-xs font-semibold transition-smooth">
+          <i class="fas fa-bolt mr-1"></i> $9 Day Pass
+        </a>
+        <a href="https://gurpreet48.gumroad.com/l/riplhk" target="_blank" rel="noopener" class="flex-1 text-center bg-emerald-900/40 hover:bg-emerald-800/50 text-emerald-300 border border-emerald-700/60 px-3 py-2 rounded-lg text-xs font-semibold transition-smooth">
+          <i class="fas fa-arrow-up mr-1"></i> $199/mo
+        </a>
+      </div>
+      <p class="text-[10px] text-slate-600 mt-3 text-center">Secure verification via api.gumroad.com — no license data stored on our servers.</p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ================================================================
+      // CONFIGURATION
+      // ================================================================
+      const FREE_LIMIT = 100;
+      const FREE_REHYDRATE_LIMIT = 1;
+
+      // Day Pass product (24h unlock)
+      const GUMROAD_DAY_PASS_PRODUCT_ID = "71nbGtYY1Vmg8DzGjwKRfw==";
+      // Enterprise product (30d + re-verify every 24h)
+      const GUMROAD_ENTERPRISE_PRODUCT_ID = "6qQvxQ9_9K3uZyKQgzGgbw==";
+      const GUMROAD_VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify";
+
+      // Owner master key (SHA-256 of "test")
+      // Owner: replace the hash below with the SHA-256 of your own secret.
+      // Compute via https://emn178.github.io/online-tools/sha256.html
+      const OWNER_KEY_SHA256 = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+
+      const LICENSE_STORAGE_KEY = "ai_privacy_shield_license_v4";
+      const DAY_PASS_DURATION_MS = 24 * 60 * 60 * 1000;         // 24 hours
+      const ENTERPRISE_DURATION_MS = 30 * 24 * 60 * 60 * 1000;   // 30 days
+      const REVERIFY_INTERVAL_MS = 24 * 60 * 60 * 1000;          // every 24h
+
+      // ================================================================
+      // STATE
+      // ================================================================
+      let isPro = false;
+      let licenseType = null; // 'day' | 'enterprise' | 'owner' | null
+      window.piiMap = {};
+      let counterMap = {};
+      let customWords = [];
+
+      // ================================================================
+      // DOM
+      // ================================================================
+      const rawInput = document.getElementById('rawInput');
+      const safeOutput = document.getElementById('safeOutput');
+      const maskedBadge = document.getElementById('maskedBadge');
+      const charCounter = document.getElementById('charCounter');
+      const charCountSafe = document.getElementById('charCountSafe');
+      const aiResponseInput = document.getElementById('aiResponseInput');
+      const restoredOutput = document.getElementById('restoredOutput');
+      const mapSizeBadge = document.getElementById('mapSizeBadge');
+      const planBadge = document.getElementById('planBadge');
+      const limitWarningBanner = document.getElementById('limitWarningBanner');
+
+      const toggleEmail = document.getElementById('toggleEmail');
+      const togglePhone = document.getElementById('togglePhone');
+      const toggleFinancial = document.getElementById('toggleFinancial');
+      const toggleSecrets = document.getElementById('toggleSecrets');
+
+      const loadSampleBtn = document.getElementById('loadSampleBtn');
+      const copySafeBtn = document.getElementById('copySafeBtn');
+      const restoreBtn = document.getElementById('restoreBtn');
+      const downloadAuditBtn = document.getElementById('downloadAuditBtn');
+      const customWordsInput = document.getElementById('customWordsInput');
+      const customWordsWrapper = document.getElementById('customWordsWrapper');
+      const auditWrapper = document.getElementById('auditWrapper');
+
+      const rehydrateOverlay = document.getElementById('rehydrateOverlay');
+      const rehydrateProBadge = document.getElementById('rehydrateProBadge');
+      const rehydrateLimitBadge = document.getElementById('rehydrateLimitBadge');
+
+      const licenseModal = document.getElementById('licenseModal');
+      const licenseInput = document.getElementById('licenseInput');
+      const licenseError = document.getElementById('licenseError');
+      const licenseErrorText = document.getElementById('licenseErrorText');
+      const licenseStatus = document.getElementById('licenseStatus');
+      const activateLicenseBtn = document.getElementById('activateLicenseBtn');
+      const closeLicenseBtn = document.getElementById('closeLicenseBtn');
+      const openLicenseBtns = [
+        document.getElementById('openLicenseBtn'),
+        document.getElementById('openLicenseBtn2'),
+      ];
+
+      // ================================================================
+      // PRO STATE
+      // ================================================================
+      function applyProState(pro, type) {
+        isPro = pro;
+        licenseType = type || null;
+
+        if (pro) {
+          const label = type === 'day' ? 'Day Pass' : (type === 'owner' ? 'Owner' : 'Enterprise');
+          planBadge.textContent = label + ' — Pro';
+          planBadge.className = 'text-[10px] font-semibold bg-amber-950 text-amber-300 px-2.5 py-1 rounded-full border border-amber-700 uppercase tracking-wider';
+          rawInput.removeAttribute('maxlength');
+          customWordsWrapper.classList.remove('locked');
+          auditWrapper.classList.remove('locked');
+          rehydrateOverlay.classList.add('hidden');
+          rehydrateProBadge.classList.remove('hidden');
+          rehydrateLimitBadge.textContent = 'Pro: Unlimited restore';
+          rehydrateLimitBadge.className = 'text-[10px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded-full border border-amber-800/60';
+          limitWarningBanner.classList.add('hidden');
+          updateCharCounter();
+        } else {
+          planBadge.textContent = 'Free Trial';
+          planBadge.className = 'text-[10px] font-semibold bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full border border-slate-700 uppercase tracking-wider';
+          rawInput.setAttribute('maxlength', String(FREE_LIMIT));
+          customWordsWrapper.classList.add('locked');
+          auditWrapper.classList.add('locked');
+          rehydrateOverlay.classList.add('hidden');
+          rehydrateProBadge.classList.add('hidden');
+          rehydrateLimitBadge.textContent = 'Free: 1-item limit';
+          rehydrateLimitBadge.className = 'text-[10px] bg-slate-800 px-2 py-0.5 rounded-full text-slate-400';
+        }
+      }
+
+      // ================================================================
+      // LICENSE VERIFICATION
+      // ================================================================
+      async function sha256Hex(str) {
+        const enc = new TextEncoder().encode(str);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      async function callGumroadVerify(productId, key) {
+        try {
+          const body = new URLSearchParams();
+          body.append('product_id', productId);
+          body.append('license_key', key);
+          body.append('increment_uses_count', 'false');
+
+          const res = await fetch(GUMROAD_VERIFY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          });
+          if (!res.ok) return { success: false, reason: 'HTTP ' + res.status };
+          const data = await res.json();
+          if (data.success !== true) return { success: false, reason: 'Not found for this product' };
+          const purchase = data.purchase || {};
+          if (purchase.subscription_ended_at || purchase.subscription_cancelled_at) {
+            return { success: false, reason: 'Subscription ended/cancelled' };
+          }
+          if (purchase.refunded === true || purchase.chargebacked === true) {
+            return { success: false, reason: 'Refunded/chargebacked' };
+          }
+          return { success: true, purchase };
+        } catch (err) {
+          return { success: false, reason: 'Network/CORS error' };
+        }
+      }
+
+      async function verifyAnyLicense(key) {
+        // 1) Owner check first
+        const hash = await sha256Hex(key);
+        if (hash === OWNER_KEY_SHA256) {
+          return { success: true, type: 'owner', durationMs: null };
+        }
+
+        // 2) Try Day Pass product
+        const day = await callGumroadVerify(GUMROAD_DAY_PASS_PRODUCT_ID, key);
+        if (day.success) {
+          return { success: true, type: 'day', durationMs: DAY_PASS_DURATION_MS };
+        }
+
+        // 3) Try Enterprise product
+        const ent = await callGumroadVerify(GUMROAD_ENTERPRISE_PRODUCT_ID, key);
+        if (ent.success) {
+          return { success: true, type: 'enterprise', durationMs: ENTERPRISE_DURATION_MS };
+        }
+
+        return { success: false, reason: 'Key invalid for Day Pass or Enterprise.' };
+      }
+
+      function saveLicense(key, type) {
+        try {
+          const now = Date.now();
+          const expiresAt = type === 'owner' ? null : now + (type === 'day' ? DAY_PASS_DURATION_MS : ENTERPRISE_DURATION_MS);
+          localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify({
+            key, type, verifiedAt: now, expiresAt
+          }));
+        } catch (e) {}
+      }
+
+      function clearLicense() {
+        try { localStorage.removeItem(LICENSE_STORAGE_KEY); } catch (e) {}
+      }
+
+      async function tryRestoreLicense() {
+        let stored;
+        try {
+          stored = JSON.parse(localStorage.getItem(LICENSE_STORAGE_KEY) || 'null');
+        } catch (e) { stored = null; }
+
+        if (!stored || !stored.key) {
+          applyProState(false);
+          return;
+        }
+
+        // Owner: permanent until hash mismatch
+        if (stored.type === 'owner') {
+          const h = await sha256Hex(stored.key);
+          if (h === OWNER_KEY_SHA256) {
+            applyProState(true, 'owner');
+            return;
+          }
+          clearLicense();
+          applyProState(false);
+          return;
+        }
+
+        // Auto-expiration check
+        if (stored.expiresAt && Date.now() >= stored.expiresAt) {
+          clearLicense();
+          applyProState(false);
+          updateFromRaw();
+          return;
+        }
+
+        // Grant Pro optimistically
+        applyProState(true, stored.type);
+
+        // Silent background re-verify
+        const result = await verifyAnyLicense(stored.key);
+        if (!result.success) {
+          clearLicense();
+          applyProState(false);
+          updateFromRaw();
+        } else {
+          // Refresh timestamp; keep type consistent
+          saveLicense(stored.key, result.type);
+          applyProState(true, result.type);
+        }
+      }
+
+      // Auto-expire check every 60s while tab open
+      setInterval(() => {
+        try {
+          const stored = JSON.parse(localStorage.getItem(LICENSE_STORAGE_KEY) || 'null');
+          if (stored && stored.type === 'day' && stored.expiresAt && Date.now() >= stored.expiresAt) {
+            clearLicense();
+            applyProState(false);
+            updateFromRaw();
+          }
+        } catch (e) {}
+      }, 60 * 1000);
+
+      // ================================================================
+      // MODAL
+      // ================================================================
+      function openLicenseModal() {
+        licenseModal.classList.remove('hidden');
+        licenseModal.classList.add('flex');
+        licenseInput.value = '';
+        licenseError.classList.add('hidden');
+        licenseStatus.classList.add('hidden');
+        licenseStatus.classList.remove('flex');
+        setTimeout(() => licenseInput.focus(), 50);
+      }
+      function closeLicenseModal() {
+        licenseModal.classList.add('hidden');
+        licenseModal.classList.remove('flex');
+      }
+      openLicenseBtns.forEach(btn => btn && btn.addEventListener('click', openLicenseModal));
+      closeLicenseBtn.addEventListener('click', closeLicenseModal);
+      licenseModal.addEventListener('click', (e) => { if (e.target === licenseModal) closeLicenseModal(); });
+
+      activateLicenseBtn.addEventListener('click', async () => {
+        const key = licenseInput.value.trim();
+        if (!key) {
+          licenseErrorText.textContent = 'Please enter a license key.';
+          licenseError.classList.remove('hidden');
+          return;
+        }
+
+        activateLicenseBtn.disabled = true;
+        activateLicenseBtn.classList.add('opacity-60');
+        licenseError.classList.add('hidden');
+        licenseStatus.classList.remove('hidden');
+        licenseStatus.classList.add('flex');
+
+        const result = await verifyAnyLicense(key);
+
+        activateLicenseBtn.disabled = false;
+        activateLicenseBtn.classList.remove('opacity-60');
+        licenseStatus.classList.add('hidden');
+        licenseStatus.classList.remove('flex');
+
+        if (result.success) {
+          saveLicense(key, result.type);
+          applyProState(true, result.type);
+          closeLicenseModal();
+          updateFromRaw();
+        } else {
+          licenseErrorText.textContent = result.reason || 'Invalid license key.';
+          licenseError.classList.remove('hidden');
+          licenseInput.classList.add('flash-upgrade');
+          setTimeout(() => licenseInput.classList.remove('flash-upgrade'), 1200);
+        }
+      });
+
+      licenseInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') activateLicenseBtn.click();
+      });
+
+      // ================================================================
+      // TOGGLES
+      // ================================================================
+      function syncToggleStyles() {
+        document.querySelectorAll('.toggle-checkbox').forEach(cb => {
+          const label = cb.nextElementSibling;
+          if (cb.checked) {
+            cb.style.left = 'auto';
+            cb.style.right = '0';
+            cb.style.borderColor = '#34d399';
+            label.style.backgroundColor = '#059669';
+          } else {
+            cb.style.left = '0';
+            cb.style.right = 'auto';
+            cb.style.borderColor = '#ffffff';
+            label.style.backgroundColor = '#334155';
+          }
+        });
+      }
+      [toggleEmail, togglePhone, toggleFinancial, toggleSecrets].forEach(t => t.addEventListener('change', () => {
+        syncToggleStyles();
+        updateFromRaw();
+      }));
+      syncToggleStyles();
+
+      // ================================================================
+      // CHARACTER COUNTER
+      // ================================================================
+      function updateCharCounter() {
+        const len = rawInput.value.length;
+        if (isPro) {
+          charCounter.textContent = `${len.toLocaleString()} chars — Unlimited`;
+          charCounter.className = 'char-counter ok';
+          limitWarningBanner.classList.add('hidden');
+        } else {
+          charCounter.textContent = `${len.toLocaleString()} / 100 chars — Free Trial Limit`;
+          charCounter.className = 'char-counter ' + (len >= FREE_LIMIT ? 'warn' : 'ok');
+          if (len >= FREE_LIMIT) {
+            limitWarningBanner.classList.remove('hidden');
+          } else {
+            limitWarningBanner.classList.add('hidden');
+          }
+        }
+      }
+
+      function enforceFreeLimit() {
+        if (isPro) return;
+        const val = rawInput.value;
+        if (val.length > FREE_LIMIT) {
+          rawInput.value = val.substring(0, FREE_LIMIT);
+        }
+        if (rawInput.value.length >= FREE_LIMIT) {
+          limitWarningBanner.classList.remove('hidden');
+        }
+      }
+
+      // ================================================================
+      // SCRUB ENGINE
+      // ================================================================
+      const PII_PATTERNS = [
+        { type: 'EMAIL', enabled: () => toggleEmail.checked, regex: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g },
+        { type: 'PHONE', enabled: () => togglePhone.checked, regex: /(?:\+?\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}(?:[-.\s]?\d{1,4})?/g },
+        { type: 'CARD', enabled: () => toggleFinancial.checked, regex: /\b(?:\d[ -]*?){13,16}\b/g },
+        { type: 'SSN', enabled: () => toggleFinancial.checked, regex: /\b\d{3}-\d{2}-\d{4}\b/g },
+        { type: 'PAN', enabled: () => toggleFinancial.checked, regex: /\b[A-Z]{5}\d{4}[A-Z]\b/g },
+        { type: 'AADHAAR', enabled: () => toggleFinancial.checked, regex: /\b\d{4}\s\d{4}\s\d{4}\b/g },
+        { type: 'IFSC', enabled: () => toggleFinancial.checked, regex: /\b[A-Z]{4}0[A-Z0-9]{6}\b/g },
+        { type: 'UPI', enabled: () => toggleFinancial.checked, regex: /[a-zA-Z0-9.\-_]{2,}@(?:oksbi|okhdfcbank|okicici|okaxis|paytm|ybl|ibl|axl|upi|apl|sbi|hdfcbank|icici|axisbank|kotak|yesbank|airtel|jio|fbl|freecharge)\b/gi },
+        { type: 'IP', enabled: () => toggleSecrets.checked, regex: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g },
+        { type: 'API_KEY', enabled: () => toggleSecrets.checked, regex: /(?:sk-|ghp_|gho_|ghu_|ghs_|ghr_|Bearer\s+)[a-zA-Z0-9_\-\.]{8,}/gi },
+      ];
+
+      function resetCounters() { counterMap = {}; }
+      function getPlaceholder(type) {
+        if (!counterMap[type]) counterMap[type] = 0;
+        counterMap[type]++;
+        return `[${type}_${counterMap[type]}]`;
+      }
+
+      function scrubText(text) {
+        window.piiMap = {};
+        resetCounters();
+        let result = text;
+
+        for (const p of PII_PATTERNS) {
+          if (!p.enabled()) continue;
+          const re = new RegExp(p.regex.source, 'g');
+          result = result.replace(re, (match) => {
+            const ph = getPlaceholder(p.type);
+            window.piiMap[ph] = match;
+            return ph;
+          });
+        }
+
+        if (isPro && customWords.length > 0) {
+          for (const word of customWords) {
+            if (!word) continue;
+            try {
+              const re = new RegExp(word, 'g');
+              result = result.replace(re, (match) => {
+                const ph = getPlaceholder('CUSTOM');
+                window.piiMap[ph] = match;
+                return ph;
+              });
+            } catch (e) {
+              const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const re = new RegExp(escaped, 'g');
+              result = result.replace(re, (match) => {
+                const ph = getPlaceholder('CUSTOM');
+                window.piiMap[ph] = match;
+                return ph;
+              });
+            }
+          }
+        }
+
+        return result;
+      }
+
+      function updateFromRaw() {
+        enforceFreeLimit();
+        updateCharCounter();
+
+        const raw = rawInput.value;
+        if (!raw.trim()) {
+          safeOutput.value = '';
+          charCountSafe.textContent = '0 chars';
+          maskedBadge.textContent = '0 masked';
+          updateMapSizeBadge();
+          return;
+        }
+
+        if (isPro) {
+          customWords = customWordsInput.value.split(',').map(w => w.trim()).filter(w => w.length > 0);
+        } else {
+          customWords = [];
+        }
+
+        const sanitized = scrubText(raw);
+        safeOutput.value = sanitized;
+        charCountSafe.textContent = `${sanitized.length} chars`;
+
+        const count = Object.keys(window.piiMap).length;
+        maskedBadge.textContent = `${count} masked`;
+        updateMapSizeBadge();
+      }
+
+      function updateMapSizeBadge() {
+        mapSizeBadge.textContent = `${Object.keys(window.piiMap).length} entries`;
+      }
+
+      // ================================================================
+      // RE-HYDRATION
+      // ================================================================
+      function rehydrateResponse() {
+        if (!isPro && Object.keys(window.piiMap).length > FREE_REHYDRATE_LIMIT) {
+          rehydrateOverlay.classList.remove('hidden');
+          return;
+        }
+
+        let text = aiResponseInput.value;
+        if (!text.trim()) {
+          restoredOutput.value = '';
+          return;
+        }
+
+        const placeholders = Object.keys(window.piiMap).sort((a, b) => b.length - a.length);
+        const toRestore = isPro ? placeholders : placeholders.slice(0, FREE_REHYDRATE_LIMIT);
+
+        for (const ph of toRestore) {
+          const original = window.piiMap[ph];
+          const escaped = ph.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(escaped, 'g');
+          text = text.replace(re, original);
+        }
+
+        if (!isPro && placeholders.length > FREE_REHYDRATE_LIMIT) {
+          const remaining = placeholders.length - FREE_REHYDRATE_LIMIT;
+          text += `\n\n[⚠️ ${remaining} additional placeholder(s) remain locked on Free Trial. Upgrade to Enterprise or $9 Day Pass to restore all.]`;
+        }
+
+        restoredOutput.value = text;
+      }
+
+      // ================================================================
+      // AUDIT PROOF
+      // ================================================================
+      function downloadAuditProof() {
+        if (!isPro) {
+          openLicenseModal();
+          return;
+        }
+
+        const now = new Date();
+        const iso = now.toISOString();
+        const maskedCount = Object.keys(window.piiMap).length;
+        const typeCounts = {};
+        for (const ph of Object.keys(window.piiMap)) {
+          const m = ph.match(/^\[([A-Z_]+)_\d+\]$/);
+          if (m) typeCounts[m[1]] = (typeCounts[m[1]] || 0) + 1;
+        }
+
+        let log = '';
+        log += '================================================================\n';
+        log += 'AI PRIVACY SHIELD — DPDP COMPLIANCE AUDIT PROOF\n';
+        log += '================================================================\n';
+        log += `Timestamp (UTC):   ${iso}\n`;
+        log += `Timestamp (Local): ${now.toString()}\n`;
+        log += `License Type:      ${licenseType || 'unknown'}\n`;
+        log += `Processing Mode:   100% Client-Side (Zero-Server)\n`;
+        log += `Compliance:        DPDP Act 2023 / GDPR Compliant\n`;
+        log += '----------------------------------------------------------------\n';
+        log += `Total PII Items Masked: ${maskedCount}\n`;
+        log += '----------------------------------------------------------------\n';
+        log += 'Breakdown by Category:\n';
+        if (maskedCount === 0) {
+          log += '  (No PII items detected in current session)\n';
+        } else {
+          Object.keys(typeCounts).sort().forEach(t => {
+            log += `  ${t.padEnd(12)} : ${typeCounts[t]}\n`;
+          });
+        }
+        log += '----------------------------------------------------------------\n';
+        log += 'Active Filters:\n';
+        log += `  Emails:           ${toggleEmail.checked ? 'ON' : 'OFF'}\n`;
+        log += `  Phones:           ${togglePhone.checked ? 'ON' : 'OFF'}\n`;
+        log += `  Financial & IDs:  ${toggleFinancial.checked ? 'ON' : 'OFF'}\n`;
+        log += `  API Keys/Secrets: ${toggleSecrets.checked ? 'ON' : 'OFF'}\n`;
+        log += `  Custom Words:     ${customWords.length > 0 ? customWords.join(', ') : '(none)'}\n`;
+        log += '----------------------------------------------------------------\n';
+        log += 'Data Residency & Privacy Statement:\n';
+        log += '  • All scrubbing operations executed locally in browser memory.\n';
+        log += '  • No PII, secrets, or prompt content transmitted to any server.\n';
+        log += '  • Placeholder dictionary (piiMap) exists only in volatile RAM.\n';
+        log += '  • Dictionary is discarded when the browser tab is closed.\n';
+        log += '  • This audit log is generated locally — not stored remotely.\n';
+        log += '================================================================\n';
+        log += 'Generated by AI Privacy Shield v4.0 — © 2026\n';
+        log += 'For DPDP/GDPR audit trails. Retain securely.\n';
+        log += '================================================================\n';
+
+        const blob = new Blob([log], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `DPDP-Audit-Proof-${iso.replace(/[:.]/g, '-')}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ================================================================
+      // EVENT LISTENERS
+      // ================================================================
+      rawInput.addEventListener('input', updateFromRaw);
+      rawInput.addEventListener('paste', () => setTimeout(updateFromRaw, 0));
+
+      customWordsInput.addEventListener('input', () => {
+        if (isPro) updateFromRaw();
+      });
+
+      loadSampleBtn.addEventListener('click', () => {
+        const sample = `Customer: Priya Sharma, priya@acme.com, +91 98765 43210. PAN ABCDE1234F. Aadhaar 1234 5678 9012. UPI priya@okhdfcbank. Card 4111 1111 1111 1111. IP 192.168.1.1. API sk-proj-abc123def456ghi789. IFSC HDFC0001234.`;
+        rawInput.value = isPro ? sample : sample.substring(0, FREE_LIMIT);
+        updateFromRaw();
+      });
+
+      copySafeBtn.addEventListener('click', () => {
+        if (!safeOutput.value.trim()) return;
+        navigator.clipboard.writeText(safeOutput.value).then(() => {
+          const original = copySafeBtn.innerHTML;
+          copySafeBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+          copySafeBtn.classList.add('text-emerald-400', 'border-emerald-500');
+          setTimeout(() => {
+            copySafeBtn.innerHTML = original;
+            copySafeBtn.classList.remove('text-emerald-400', 'border-emerald-500');
+          }, 1500);
+        }).catch(() => {
+          safeOutput.select();
+          document.execCommand('copy');
+        });
+      });
+
+      restoreBtn.addEventListener('click', rehydrateResponse);
+
+      downloadAuditBtn.addEventListener('click', () => {
+        if (!isPro) {
+          openLicenseModal();
+          return;
+        }
+        downloadAuditProof();
+      });
+
+      rehydrateOverlay.addEventListener('click', (e) => {
+        if (e.target === rehydrateOverlay) rehydrateOverlay.classList.add('hidden');
+      });
+
+      // ================================================================
+      // INIT
+      // ================================================================
+      (async function init() {
+        applyProState(false);
+        await tryRestoreLicense();
+        updateFromRaw();
+        updateMapSizeBadge();
+      })();
+    })();
+  </script>
+</body>
+</html>

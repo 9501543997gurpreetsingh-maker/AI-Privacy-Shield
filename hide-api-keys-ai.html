@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hide API Keys &amp; Secrets Before Pasting Code into ChatGPT or Claude</title>
+<meta name="description" content="Free client-side scrubber that hides sk- API keys, ghp_ GitHub tokens, AKIA AWS keys, JWT tokens, emails and internal IPs before you paste code into ChatGPT, Claude or Gemini. 100% local — nothing leaves your browser.">
+<meta name="keywords" content="hide API keys before ChatGPT, mask OpenAI keys in prompts, mask AWS keys AI prompt, scrub GitHub tokens, prevent secret leaks in LLMs, redact secrets from code, JWT token redaction, ChatGPT security developers">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/hide-api-keys-ai.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/hide-api-keys-ai.html">
+<meta property="og:title" content="Hide API Keys &amp; Secrets Before Pasting Code into ChatGPT or Claude">
+<meta property="og:description" content="Mask sk- keys, ghp_ tokens, AKIA AWS keys, JWTs, emails and IPs before pasting code into an AI chat. Runs 100% in your browser.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hide API Keys &amp; Secrets Before Pasting Code into ChatGPT or Claude">
+<meta name="twitter:description" content="Mask sk- keys, ghp_ tokens, AKIA AWS keys, JWTs, emails and IPs before pasting code into an AI chat. Runs 100% in your browser.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+  code { font-variant-ligatures: none; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why is pasting a live sk- API key into ChatGPT dangerous?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A live secret pasted into a chat window is copied to a third-party server, may be retained for abuse monitoring, may be reviewed by human moderators and may be stored in browser history, clipboard managers, crash reports and screen recordings. Once a key leaves your machine you no longer control the copy. Attackers and automated scrapers actively hunt for sk-, AKIA and ghp_ strings, and a stolen cloud key can be abused within minutes. The only safe pattern is to never send the real secret at all: replace it with a placeholder such as [API_KEY_1] before the text enters the chat box, and rotate any key that has ever been exposed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does client-side RAM-only token replacement keep my .env file safe?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The scrubber on this page runs entirely as JavaScript inside your browser tab. Your code, your .env contents and your keys are held only in the page's memory (RAM) and are never sent over the network. The regular-expression engine swaps each secret for a numbered placeholder like [API_KEY_1] or [JWT_1] in the same tab, then renders the sanitised text into the output box for you to copy. There is no backend, no database, no analytics call and no server-side logging. Close or refresh the tab and the in-memory copy is gone. You can confirm this by opening DevTools, switching to the Network tab and observing zero requests while you type or click Scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which secret formats does this scrubber detect?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It detects OpenAI-style keys beginning with sk- including sk-proj-, sk-live- and sk-test- variants, GitHub personal access tokens beginning with ghp_, gho_, ghu_, ghs_ and ghr_, fine-grained GitHub tokens beginning with github_pat_, AWS access key IDs beginning with AKIA or ASIA, Slack tokens beginning with xoxb- or xoxp-, JWT tokens that start with eyJ and contain two dot-separated segments, email addresses, and IPv4 addresses such as 10.0.0.5 or 192.168.1.24. Each match is replaced with a numbered placeholder so you can keep a local mapping and re-hydrate the model's answer afterwards."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does replacing my key with [API_KEY_1] break the model's answer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Large language models reason about structure, syntax and intent, not about the literal value of a credential. A snippet that says const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) and one that says const client = new OpenAI({ apiKey: '[API_KEY_1]' }) are equivalent problems for the model. Add one line of context such as 'tokens in square brackets are redacted placeholders, treat them as the real values' and the answer quality is typically identical. Keeping placeholders consistent across a conversation preserves the model's ability to reason about which credential is used where."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is scrubbing enough, or do I also need to rotate the leaked key?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Scrubbing prevents new exposure; it does not remediate old exposure. If a live key was ever pasted into a chat, committed to a repository, printed in a log, captured in a screenshot or copied through a clipboard manager, treat it as compromised and rotate it immediately in the provider dashboard. Revoke the old credential, issue a new one, update your secret manager, and enable secret scanning plus pre-commit hooks so the same leak cannot happen twice. Scrubbing and rotation are complementary controls, not alternatives."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-1 md:flex">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">API Key Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 md:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 md:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">API Key Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Unlimited Code Scrubbing</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-key text-[10px]"></i> RAM-Only · Zero Network Calls · Developer-Safe
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        Hide API Keys &amp; Secrets Before Pasting Code into ChatGPT or Claude
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        That stack trace you were about to paste? It has an
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">sk-proj-</code> key in it.
+        This free <strong class="font-semibold text-slate-200">API key scrubber</strong> replaces OpenAI keys, GitHub tokens,
+        AWS <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">AKIA</code> credentials,
+        JWTs, emails and internal IPs with safe placeholders like
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[API_KEY_1]</code> —
+        entirely inside your browser tab.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Scrub My Code Now
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No account · No upload · Open DevTools and verify zero requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-terminal text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">Mini Secret Scrubber — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · masked in RAM, never transmitted</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Snippet / stack trace / env line</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="sk-proj-abc123XYZ789ghi456jkl AKIAIOSFODNN7EXAMPLE ghp_abc123def456ghi789jkl012 10.0.0.5"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Scrub Secrets
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Code
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Scrubbed output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No secrets detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Need to scrub whole files, minified bundles, Docker Compose configs, CI logs or a full
+              <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">.env</code>? Unlock
+              unlimited code scrubbing, custom regex rules, persistent placeholder maps and local audit history.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Code Scrubbing — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Masking prevents new exposure — it does not revoke an already-leaked credential. Rotate every key that has ever touched a clipboard, a commit, a log or a screenshot.
+  </p>
+</section>
+
+<!-- ================= WHY: REAL INCIDENTS ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Leaked Keys in AI Chats Are a Real, Recurring Incident Class</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          In <strong class="text-slate-200">April 2023</strong>, Samsung Electronics famously restricted employee access to
+          generative AI tools after staff pasted internal source code and sensitive meeting notes into ChatGPT. Within weeks
+          of the initial rollout, engineers had used the chatbot to debug proprietary code and summarise confidential
+          documents, and the company concluded that the data had left its control. It remains the canonical case study for
+          why “just paste it into ChatGPT” is not a neutral engineering decision.
+        </p>
+        <p>
+          The secret-leak variant is even more common than the confidential-code variant. Developer forums, Stack Overflow
+          answers, GitHub issues and CI logs are full of <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">sk-</code>
+          keys, AWS access key IDs and GitHub personal access tokens — usually pasted accidentally inside a stack trace or an
+          environment dump. When the same habit is applied to an AI chat, the credential is transmitted to a third-party
+          inference service, retained in server logs, and in consumer tiers potentially reviewed by humans or used to improve
+          future models. Browser extensions with broad host permissions can read chat text, clipboard managers keep a copy,
+          and screen recordings capture it permanently.
+        </p>
+        <p>
+          Attackers know exactly what these strings look like. Secret-scanning bots watch public repositories within seconds
+          of a push, and cloud credentials are routinely abused for crypto-mining, data exfiltration and lateral movement
+          almost immediately after exposure. The same logic applies to chat windows: a leaked key is a leaked key regardless
+          of the transport that carried it. You do not get to negotiate with the attacker about the size of your cloud bill.
+        </p>
+        <p>
+          The fix is not “never use AI assistants”. It is to <strong class="text-slate-200">never send the real secret</strong>.
+          A snippet that reads <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">new OpenAI({ apiKey: '[API_KEY_1]' })</code>
+          is diagnostically identical to one carrying the live key, and it costs you nothing.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">How RAM-Only Token Replacement Keeps Your .env File Safe</h3>
+      <p class="mt-3 text-[15px] leading-relaxed text-slate-400">
+        Every scrubber on AI Privacy Shield is a pure client-side transformation. There is no backend endpoint, no queue, no
+        telemetry and no database. Here is exactly what happens when you paste a snippet and click Scrub.
+      </p>
+      <div class="mt-5 space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-1 mr-2 text-xs"></i>Capture in local memory</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">The text lands in a JavaScript string held in your tab's RAM. Nothing is serialised to disk, cookies, localStorage or IndexedDB.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-2 mr-2 text-xs"></i>Pattern match against secret formats</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">A deterministic regular-expression pass scans for <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">sk-</code>, <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">ghp_</code>, <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">github_pat_</code>, <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">AKIA</code>/<code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">ASIA</code>, <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">xoxb-</code>, <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">eyJ</code> JWTs, emails and IPv4 addresses. The engine runs locally on your CPU; there is no inference call and no round trip.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-3 mr-2 text-xs"></i>Replace with numbered placeholders</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Each match becomes <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">[API_KEY_1]</code>, <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">[JWT_1]</code>, <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">[IP_1]</code> and so on. Numbering keeps distinct credentials distinct, so the model can still reason about “the same key is used in two places”.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-4 mr-2 text-xs"></i>Copy and forget</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">You copy the sanitised text into ChatGPT, Claude or Gemini. Close the tab and the original string is gone from RAM. The mapping from <code class="rounded bg-slate-800 px-1 py-0.5 font-mono text-[0.85em] text-emerald-300">[API_KEY_1]</code> to the real value lives only in your head or your secret manager — never in the chat.</p>
+        </div>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">What a Safe AI Debugging Workflow Looks Like</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          <strong class="text-slate-200">Step 1 — Assume every snippet contains a secret.</strong> Stack traces carry
+          request headers. <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">.env</code>
+          dumps carry everything. Docker Compose files carry database URLs with inline passwords. Treat the clipboard as
+          hostile until proven otherwise.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 2 — Scrub before you paste, not after.</strong> Run the snippet through the
+          scrubber above (or install the free Chrome extension, which intercepts the paste and sanitises it automatically).
+          Replacing the secret after the fact is too late: the request has already left your machine.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 3 — Add one line of placeholder context.</strong> Prefix the prompt with
+          “tokens in square brackets are redacted placeholders, treat them as the real values”. This stops the model from
+          complaining about an invalid key and keeps the answer focused on your actual bug.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 4 — Re-hydrate locally, rotate anything that escaped.</strong> Paste the
+          answer back into your editor and restore real values from your secret manager. If a live credential ever touched a
+          chat, a commit or a screenshot, revoke it in the provider dashboard today and add pre-commit secret scanning so the
+          next leak never reaches the remote.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 5 — Make it automatic.</strong> Manual discipline fails on a Friday afternoon.
+          Prefer the Chrome extension for chat workflows, and pair it with <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">gitleaks</code>
+          or GitHub secret scanning in CI. Defence in depth is cheaper than an incident response retainer.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> What this tool masks</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> OpenAI keys — <span class="font-mono text-emerald-300">sk-</span>, <span class="font-mono text-emerald-300">sk-proj-</span></li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> GitHub tokens — <span class="font-mono text-emerald-300">ghp_</span>, <span class="font-mono text-emerald-300">gho_</span>, <span class="font-mono text-emerald-300">github_pat_</span></li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> AWS access key IDs — <span class="font-mono text-emerald-300">AKIA</span>, <span class="font-mono text-emerald-300">ASIA</span></li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Slack tokens — <span class="font-mono text-emerald-300">xoxb-</span>, <span class="font-mono text-emerald-300">xoxp-</span></li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> JWT tokens (<span class="font-mono text-emerald-300">eyJ…</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Email addresses</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> IPv4 addresses (internal &amp; public)</li>
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Privacy by architecture</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          No backend. No cookies. No fingerprinting. No server-side logging of your code or keys. The masking logic is plain
+          JavaScript executed by your own CPU; close the tab and the in-memory copy is gone.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-users text-emerald-400"></i> Scrubbing PII too?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          If your prompt contains customer emails, phone numbers, PAN, Aadhaar, SSNs or card numbers, use the dedicated
+          ChatGPT PII Scrubber instead — it detects all of those formats plus the API keys covered here.
+        </p>
+        <a href="chatgpt-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Developer FAQ — Hiding API Keys from LLMs</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Practical answers for engineers who paste code into ChatGPT, Claude, Gemini and Copilot every day.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Why is pasting a live sk- API key into ChatGPT dangerous?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          A live secret pasted into a chat window is copied to a third-party server, may be retained for abuse monitoring,
+          may be reviewed by human moderators, and may be stored in browser history, clipboard managers, crash reports and
+          screen recordings. Once a key leaves your machine you no longer control the copy. Attackers and automated scrapers
+          actively hunt for <span class="font-mono text-emerald-300">sk-</span>, <span class="font-mono text-emerald-300">AKIA</span>
+          and <span class="font-mono text-emerald-300">ghp_</span> strings, and a stolen cloud key can be abused within
+          minutes. The only safe pattern is to never send the real secret at all — replace it with
+          <span class="font-mono text-emerald-300">[API_KEY_1]</span> before it enters the chat box, and rotate any key that
+          has ever been exposed.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>How does client-side RAM-only token replacement keep my .env file safe?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          The scrubber on this page runs entirely as JavaScript inside your browser tab. Your code, your
+          <span class="font-mono text-emerald-300">.env</span> contents and your keys are held only in the page's memory
+          (RAM) and are never sent over the network. The regular-expression engine swaps each secret for a numbered
+          placeholder like <span class="font-mono text-emerald-300">[API_KEY_1]</span> or
+          <span class="font-mono text-emerald-300">[JWT_1]</span> in the same tab, then renders the sanitised text into the
+          output box for you to copy. There is no backend, no database, no analytics call and no server-side logging. Close
+          or refresh the tab and the in-memory copy is gone. You can confirm this by opening DevTools, switching to the
+          Network tab and observing zero requests while you type or click Scrub.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Which secret formats does this scrubber detect?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          OpenAI-style keys beginning with <span class="font-mono text-emerald-300">sk-</span> including
+          <span class="font-mono text-emerald-300">sk-proj-</span>, <span class="font-mono text-emerald-300">sk-live-</span>
+          and <span class="font-mono text-emerald-300">sk-test-</span> variants; GitHub personal access tokens beginning with
+          <span class="font-mono text-emerald-300">ghp_</span>, <span class="font-mono text-emerald-300">gho_</span>,
+          <span class="font-mono text-emerald-300">ghu_</span>, <span class="font-mono text-emerald-300">ghs_</span> and
+          <span class="font-mono text-emerald-300">ghr_</span>; fine-grained
+          <span class="font-mono text-emerald-300">github_pat_</span> tokens; AWS access key IDs beginning with
+          <span class="font-mono text-emerald-300">AKIA</span> or <span class="font-mono text-emerald-300">ASIA</span>; Slack
+          tokens beginning with <span class="font-mono text-emerald-300">xoxb-</span> or
+          <span class="font-mono text-emerald-300">xoxp-</span>; JWT tokens that start with
+          <span class="font-mono text-emerald-300">eyJ</span> and contain two dot-separated segments; email addresses; and
+          IPv4 addresses such as <span class="font-mono text-emerald-300">10.0.0.5</span>. Each match is replaced with a
+          numbered placeholder so you can keep a local mapping and re-hydrate the answer afterwards.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does replacing my key with [API_KEY_1] break the model's answer?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. Large language models reason about structure, syntax and intent, not about the literal value of a credential.
+          A snippet that says <span class="font-mono text-emerald-300">new OpenAI({ apiKey: '[API_KEY_1]' })</span> is an
+          equivalent problem for the model to one carrying the live key. Add one line of context such as “tokens in square
+          brackets are redacted placeholders, treat them as the real values” and answer quality is typically identical.
+          Keeping placeholders consistent across a conversation preserves the model's ability to reason about which
+          credential is used where.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is scrubbing enough, or do I also need to rotate the leaked key?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Scrubbing prevents new exposure; it does not remediate old exposure. If a live key was ever pasted into a chat,
+          committed to a repository, printed in a log, captured in a screenshot or copied through a clipboard manager, treat
+          it as compromised and rotate it immediately in the provider dashboard. Revoke the old credential, issue a new one,
+          update your secret manager, and enable secret scanning plus pre-commit hooks so the same leak cannot happen twice.
+          Scrubbing and rotation are complementary controls, not alternatives.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-shield-halved text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Stop shipping secrets into AI chats</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time sanitising, or upgrade to unlimited code scrubbing for
+      whole files, CI logs, bulk batches and team workflows.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Code Scrubbing — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Client-side tools that keep personal data and API keys out of AI chat windows. Built for developers, support
+          teams and privacy-conscious professionals.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="hide-api-keys-ai.html" class="text-emerald-400 transition hover:text-emerald-300">API Key Scrubber</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- Secret scrubber ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    API_KEY: 'API key',
+    GITHUB_TOKEN: 'GitHub token',
+    AWS_KEY: 'AWS key',
+    SLACK_TOKEN: 'Slack token',
+    JWT: 'JWT',
+    EMAIL: 'Email',
+    IP: 'IPv4'
+  };
+
+  /* Order matters: most specific / longest patterns first */
+  var PATTERNS = [
+    /* Fine-grained GitHub PATs */
+    ['GITHUB_TOKEN', /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g],
+    /* Classic GitHub tokens */
+    ['GITHUB_TOKEN', /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g],
+    /* OpenAI style keys */
+    ['API_KEY', /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_\-]{16,}\b/g],
+    /* AWS access key IDs */
+    ['AWS_KEY', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],
+    /* Slack tokens */
+    ['SLACK_TOKEN', /\bxox[baprs]-[A-Za-z0-9\-]{10,}\b/g],
+    /* JWTs — must run before IP/email */
+    ['JWT', /\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{5,}\b/g],
+    /* Emails */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+    /* IPv4 */
+    ['IP', /\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No secrets detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No API keys, tokens, emails or IPs detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'sk-proj-abc123XYZ789ghi456jkl AKIAIOSFODNN7EXAMPLE ghp_abc123def456ghi789jkl012 10.0.0.5';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>
