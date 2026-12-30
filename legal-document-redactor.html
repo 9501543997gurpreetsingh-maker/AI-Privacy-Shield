@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Legal Document Redactor — Anonymize Contracts Locally Before AI</title>
+<meta name="description" content="Free AI legal document redactor for lawyers, paralegals and law firms. Anonymize client names, emails, phone numbers, SSNs, PAN, Aadhaar, bank accounts, IFSC and routing numbers before pasting NDAs or contracts into ChatGPT or Claude. 100% client-side — nothing leaves your browser.">
+<meta name="keywords" content="redact legal contracts before ChatGPT, AI legal document anonymizer, anonymize contracts before AI, attorney client privilege AI, redact NDA before ChatGPT, legal document redaction tool, law firm AI privacy, confidentiality AI contracts">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/legal-document-redactor.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/legal-document-redactor.html">
+<meta property="og:title" content="AI Legal Document Redactor — Anonymize Contracts Locally Before AI">
+<meta property="og:description" content="Anonymize client names, SSNs, PAN, Aadhaar, bank accounts, IFSC and emails before pasting NDAs or contracts into AI. Runs 100% in your browser.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Legal Document Redactor — Anonymize Contracts Locally Before AI">
+<meta name="twitter:description" content="Anonymize client names, SSNs, PAN, Aadhaar, bank accounts, IFSC and emails before pasting NDAs or contracts into AI. Runs 100% in your browser.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does pasting a client contract into ChatGPT waive attorney-client privilege?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It depends on the tool, the terms and the jurisdiction, but the risk is serious enough that no firm should rely on privilege being preserved. Attorney-client privilege protects confidential communications between a lawyer and a client made for the purpose of legal advice. Disclosing that communication to a third party can waive privilege unless the disclosure is made in confidence to a person who needs the information to render legal services, and in most jurisdictions the third-party doctrine is strict. A consumer AI tool is not your agent, is not covered by a confidentiality agreement, and its terms frequently reserve the right to review prompts or use them to improve models. Even where the tool is enterprise-grade and contractual confidentiality is in place, courts in several jurisdictions have yet to settle whether the privilege survives. Masking client identifiers before the paste is the safest, cheapest way to remove the question entirely: if no client-identifying text is transmitted, there is no disclosure of the communication to litigate about."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this legal document redactor send my contracts to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The scrubber is pure client-side JavaScript that runs inside your browser tab. There is no backend endpoint, no database, no analytics call and no server-side logging of your input. Your contract text, client names, emails, phone numbers, PAN, Aadhaar numbers, bank accounts, IFSC codes and financial identifiers are held briefly as a JavaScript string in the tab's RAM, replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the in-memory copy is discarded. You can verify this by opening DevTools, switching to the Network tab and confirming that zero requests are made while you type or click Scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which types of sensitive data does the legal redactor mask?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It detects and replaces email addresses, phone numbers in international, US and Indian formats, US Social Security Numbers, Indian PAN cards, Aadhaar numbers, IBAN and SWIFT/BIC codes, IFSC codes, US ABA routing numbers, bank account numbers, and credit and debit card numbers including American Express. Each match is replaced with a numbered placeholder — [EMAIL_1], [PHONE_1], [SSN_1], [PAN_1], [AADHAAR_1], [IBAN_1], [SWIFT_1], [IFSC_1], [ROUTING_1], [ACCOUNT_1], [CARD_1] — so you can keep a local mapping table and re-identify the AI's analysis afterwards."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will placeholders like [PARTY_1] reduce the quality of Claude or ChatGPT's contract analysis?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Large language models reason about clause structure, defined terms, cross-references and legal logic — not about the literal identity of the parties. A Master Services Agreement that says 'the Disclosing Party, represented by [EMAIL_1], of [ADDRESS_1]' produces the same quality clause-by-clause analysis as one with the real names. Add one line of context such as 'tokens in square brackets are redacted placeholders — treat them as the real values' and the model will consistently reason about them as if they were real. Consistent placeholders across a document actually help: the model can track which party is which throughout and flag inconsistencies, such as the same [ACCOUNT_1] appearing on both parties' signature blocks."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is masking enough to keep the firm compliant with bar ethics rules and data protection law?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Masking is the technical control that supports several obligations at once: ABA Model Rule 1.6 (confidentiality of information relating to representation), Rule 1.1 comment 8 (competence includes keeping abreast of changes in the law and its practice, including the benefits and risks associated with relevant technology), and the data protection duties under GDPR, the UK Data Protection Act and India's DPDP Act 2023. It is necessary but not sufficient. Full compliance also requires a written internal AI policy that names ChatGPT, Claude, Gemini and Copilot, a data processing agreement with any enterprise AI provider you use, a placeholder mapping register held under access control, periodic training and attestations for lawyers and staff, and an incident response process for assessing notification duties if a real identifier was ever pasted into a tool."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-0.5 xl:flex">
+      <a href="index.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="legal-document-redactor.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-2.5 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">Legal Redactor</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">ChatGPT PII</a>
+      <a href="claude-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Claude PII</a>
+      <a href="hipaa-ai-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">HIPAA PHI</a>
+      <a href="about.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-2 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 xl:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 xl:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="legal-document-redactor.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">Legal Document Redactor</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="claude-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Claude PII Scrubber</a>
+      <a href="hipaa-ai-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">HIPAA PHI Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Unlimited Redaction</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-gavel text-[10px]"></i> Zero-Server · Privilege-Safe · Audit-Ready
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        AI Legal Document Redactor
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Anonymize Contracts Locally Before AI</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Every time a firm pastes a client NDA, SPA or MSA into ChatGPT or Claude, it risks waiving
+        <strong class="font-semibold text-slate-200">attorney-client privilege</strong> and breaching data protection law.
+        This free <strong class="font-semibold text-slate-200">legal document redactor</strong> replaces client emails,
+        phone numbers, SSNs, PAN, Aadhaar, bank accounts, IFSC, IBAN and routing numbers with placeholders like
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code> and
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[ACCOUNT_1]</code>
+        — entirely inside your browser tab.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Redact My Contract Free
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No account · No upload · Open DevTools and verify zero requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-gavel text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">Legal Document Mini Redactor — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · client identifiers · zero servers</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Contract excerpt / clause / party block</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="Party A riya@acme.com SSN 123-45-6789 PAN ABCDE1234F IBAN DE89370400440532013000 IFSC HDFC0001234"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Redact Now
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Clause
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Redacted output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No identifiers detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-scale-balanced text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Firms need more: full NDAs, MSAs, SPAs, shareholder agreements and 40-page prospectuses. Unlock unlimited
+              contract redaction, bulk clause processing, custom regex rules for your firm's internal client-matter codes,
+              a persistent placeholder register and exportable local audit logs for your privilege and ethics evidence pack.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Contract Redaction — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Redaction prevents new exposure — it does not erase an already-transmitted copy. If client-identifying text was pasted into an AI tool, log it in your firm's incident register and assess notification and privilege-waiver consequences.
+  </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Protecting Client Confidentiality and Attorney-Client Privilege When Using AI</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Attorneys have always used technology to work faster — dictation, e-discovery platforms, redlining tools,
+          document automation. AI assistants like ChatGPT, Claude and Gemini are the newest entrant in that tradition,
+          and they are genuinely transformative for legal work. They can summarize a 60-page NDA in seconds, extract
+          indemnity clauses from a master services agreement, compare two versions of a shareholder agreement and draft a
+          first-pass memo on a novel jurisdictional question. The productivity gain is real.
+        </p>
+        <p>
+          But legal work is uniquely sensitive. The two most important professional obligations a lawyer carries —
+          <strong class="text-slate-200">confidentiality</strong> under ABA Model Rule 1.6 and its state equivalents, and
+          <strong class="text-slate-200">attorney-client privilege</strong> — depend on controlling who sees a client's
+          information. Pasting a contract with the client's name, email addresses, bank accounts and tax identifiers into a
+          consumer AI tool is a disclosure to a third party. Whether that disclosure waives privilege is a live legal
+          question in most US jurisdictions, and it is one that no firm wants to be the test case for.
+        </p>
+        <p>
+          The third-party doctrine is strict. Privilege protects confidential communications between a lawyer and a client
+          made for the purpose of obtaining or providing legal advice. Disclosing the communication to a third party can
+          waive privilege unless the third party is an agent whose involvement is necessary for the representation, and in
+          most courts that exception is narrow. A consumer AI service is not your agent. It is not covered by a
+          confidentiality agreement. Its terms of service typically reserve the right to review prompts and to use them to
+          improve models. Even enterprise-grade AI contracts — with signed data processing agreements, no-training
+          guarantees and retention controls — have not been definitively tested in court on the privilege question.
+        </p>
+        <p>
+          The same pattern plays out under data protection law. Under the GDPR, transferring identifiable personal data to
+          an AI processor without a lawful basis and a data processing agreement is a reportable incident. Under India's
+          Digital Personal Data Protection Act, 2023, the Data Fiduciary has a non-delegable duty under Section 8(5) to
+          take reasonable security safeguards, with penalties reaching ₹250 crore. Under the UK Data Protection Act 2018,
+          the ICO has been clear that AI tools must be deployed with appropriate technical and organisational measures.
+          None of these regimes are discharged by "our associates did it on their personal accounts".
+        </p>
+        <p>
+          The most robust control is not to rely on the provider's terms at all. It is to <strong class="text-slate-200">never
+          send the real identifiers</strong>. If a contract contains no client names, emails, phone numbers, PAN, Aadhaar,
+          bank accounts, IFSC codes, IBANs, SWIFT codes or routing numbers, there is no confidential communication to
+          waive and no personal data to transfer. The AI sees the clause structure, the defined terms and the legal logic —
+          which is exactly what it needs — and nothing else.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">Why Placeholders Don't Break Legal Analysis</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          The work of contract analysis is about structure, not identity. When a firm asks an AI assistant to summarize
+          an NDA, what it actually needs is an explanation of the confidentiality obligations, the permitted use carve-outs,
+          the term and survival clauses, the return-or-destroy obligations and any non-solicitation or non-compete
+          provisions — plus a flag for anything unusual. None of that depends on the literal string of an email address or
+          the name of the general counsel on the signature block.
+        </p>
+        <p>
+          Replacing every client identifier with a numbered placeholder — <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PAN_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[ACCOUNT_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[IBAN_1]</code> — gives
+          the model exactly the same problem to solve, with none of the liability. Consistent placeholders across a document
+          are actually helpful: the model can track which party is the Disclosing Party and which is the Receiving Party
+          through the entire agreement, and it can flag inconsistencies such as the same
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[ACCOUNT_1]</code>
+          appearing in both parties' payment schedules.
+        </p>
+        <p>
+          Add a single line of context at the top of the prompt — <em>"tokens in square brackets are redacted
+          placeholders — treat them as the real values"</em> — and Claude or ChatGPT will consistently reason about them
+          as if they were real. The answer quality is essentially identical. The risk profile is dramatically different.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">A Practical Workflow for Law Firms</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          <strong class="text-slate-200">Step 1 — Assume every document contains privileged identifiers.</strong> NDAs,
+          MSAs, engagement letters, litigation hold notices, settlement agreements, board minutes, term sheets and
+          side letters all contain party names, emails, phone numbers, addresses, bank accounts and often tax identifiers.
+          Treat every paste into an AI tool as a potential privilege event until the document has been redacted.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 2 — Redact before the paste, not after.</strong> Run the document excerpt
+          through this redactor — or install the free Chrome extension, which intercepts the paste on chat.openai.com and
+          claude.ai and sanitises it automatically. Redacting after the fact is too late: the request has already left the
+          firm's network and the privilege question has already arisen.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 3 — Manually scan for narrative identifiers.</strong> Pattern-based redaction
+          cannot reliably catch party names, street addresses, unique deal facts or narrative descriptions that could
+          re-identify a client or a transaction. After automated redaction, do a manual pass and replace those with
+          placeholders like <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PARTY_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[DEAL_1]</code> or
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[ADDRESS_1]</code>.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 4 — Keep the mapping register under access control.</strong> Record
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1] → priya@acme-corp.com</code>
+          in your document management system or a role-based secret manager — never in the chat history, never in a
+          shared desktop file, never in an email. The register is what allows you to re-hydrate the AI's analysis for
+          the client; it is also what protects the firm if the AI provider's systems are compromised.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 5 — Document the policy and train the team.</strong> ABA Model Rule 1.1
+          comment 8 makes clear that competence includes keeping abreast of the benefits and risks associated with relevant
+          technology. Publish a written AI usage policy that names ChatGPT, Claude, Gemini and Copilot, conduct annual
+          training for lawyers, paralegals and staff, collect signed attestations, and keep an incident register for
+          assessing privilege-waiver and notification consequences if a real identifier was ever pasted into a tool.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">Why Zero-Server Redaction Beats a Server-Side DLP Proxy</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          A server-side DLP proxy — the traditional approach at large firms — inspects traffic between employees and AI
+          providers, redacts identifiers in flight and logs the transaction for audit. That works, but it has three costs
+          that law firms feel keenly. First, the raw privileged text has already travelled to the proxy infrastructure,
+          where it must be logged, inspected and secured, creating a new high-value target and a new processing activity
+          to document. Second, the proxy vendor becomes a new Business Associate or data processor, requiring its own
+          contract, assessment and annual review. Third, the proxy's logs are themselves discoverable in litigation.
+        </p>
+        <p>
+          A browser-RAM-only redactor eliminates all three costs. The privileged text never crosses the firm's network
+          boundary — it is captured as a JavaScript string in the browser tab's RAM, processed locally on the user's own
+          CPU, rendered into placeholders and copied out. Close or refresh the tab and the in-memory copy is gone. There
+          is no proxy to log, no vendor to onboard, no new processing activity to register. The firm can credibly
+          demonstrate to a regulator, a bar ethics committee or a court that no privileged communication was transmitted to
+          a third party.
+        </p>
+        <p>
+          You can verify the zero-server claim yourself. Open DevTools (F12), switch to the Network tab, paste a contract
+          clause, and click Redact. Watch the request list. There will be zero requests during the entire operation. That
+          is the standard to demand from any tool that claims to be privilege-safe — not a privacy policy, but verifiable
+          network silence.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> What this tool masks</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Email addresses</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Phone numbers (US, India, international)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> US SSNs</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Indian PAN &amp; Aadhaar</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> IBAN &amp; SWIFT/BIC codes</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> IFSC codes &amp; US ABA routing numbers</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Bank account numbers</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Credit &amp; debit cards (incl. Amex)</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-gavel text-emerald-400"></i> Privilege-safe by design</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          This page has no backend. The masking logic is plain JavaScript executed by your own CPU. There are no cookies,
+          no fingerprinting scripts and no server-side logging of your contract text. Close the tab and the data is gone —
+          which is the strongest possible evidence that no privileged communication was disclosed to a third party.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-feather text-emerald-400"></i> Using Claude for contracts?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          The Claude PII Scrubber covers the same seven categories with a focus on long legal contracts, financial reports
+          and HR documents — perfect for anonymizing documents before uploading to Claude.
+        </p>
+        <a href="claude-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the Claude PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-robot text-emerald-400"></i> ChatGPT or Gemini too?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          The ChatGPT PII Scrubber and Gemini PII Scrubber handle work emails, spreadsheets and code snippets before
+          pasting into those assistants.
+        </p>
+        <div class="mt-3 flex flex-col gap-2">
+          <a href="chatgpt-pii-scrubber.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+            ChatGPT PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+          <a href="gemini-pii-scrubber.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+            Gemini PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-stethoscope text-emerald-400"></i> Healthcare law?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Firms handling clinical records, HIPAA-regulated documents or medical device contracts should also review the
+          HIPAA AI PHI Scrubber.
+        </p>
+        <a href="hipaa-ai-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the HIPAA PHI Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Legal AI Redaction — Frequently Asked Questions</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Answers for lawyers, paralegals and law firm compliance officers who want to use ChatGPT, Claude and Gemini on
+      client documents without waiving privilege.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does pasting a client contract into ChatGPT waive attorney-client privilege?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          It depends on the tool, the terms and the jurisdiction, but the risk is serious enough that no firm should rely
+          on privilege being preserved. Attorney-client privilege protects confidential communications between a lawyer
+          and a client made for the purpose of legal advice. Disclosing that communication to a third party can waive
+          privilege unless the disclosure is made in confidence to a person who needs the information to render legal
+          services, and in most jurisdictions the third-party doctrine is strict. A consumer AI tool is not your agent,
+          is not covered by a confidentiality agreement, and its terms frequently reserve the right to review prompts or
+          use them to improve models. Even where the tool is enterprise-grade and contractual confidentiality is in place,
+          courts in several jurisdictions have yet to settle whether the privilege survives. Masking client identifiers
+          before the paste is the safest, cheapest way to remove the question entirely: if no client-identifying text is
+          transmitted, there is no disclosure of the communication to litigate about.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does this legal document redactor send my contracts to a server?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. The scrubber is pure client-side JavaScript that runs inside your browser tab. There is no backend endpoint,
+          no database, no analytics call and no server-side logging of your input. Your contract text, client names, emails,
+          phone numbers, PAN, Aadhaar numbers, bank accounts, IFSC codes and financial identifiers are held briefly as a
+          JavaScript string in the tab's RAM, replaced with placeholders, and rendered into the output box for you to copy.
+          Close or refresh the tab and the in-memory copy is discarded. You can verify this by opening DevTools, switching
+          to the Network tab and confirming that zero requests are made while you type or click Scrub.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Which types of sensitive data does the legal redactor mask?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          It detects and replaces email addresses, phone numbers in international, US and Indian formats, US Social
+          Security Numbers, Indian PAN cards, Aadhaar numbers, IBAN and SWIFT/BIC codes, IFSC codes, US ABA routing
+          numbers, bank account numbers, and credit and debit card numbers including American Express. Each match is
+          replaced with a numbered placeholder — <span class="font-mono text-emerald-300">[EMAIL_1]</span>,
+          <span class="font-mono text-emerald-300">[PHONE_1]</span>, <span class="font-mono text-emerald-300">[SSN_1]</span>,
+          <span class="font-mono text-emerald-300">[PAN_1]</span>, <span class="font-mono text-emerald-300">[AADHAAR_1]</span>,
+          <span class="font-mono text-emerald-300">[IBAN_1]</span>, <span class="font-mono text-emerald-300">[SWIFT_1]</span>,
+          <span class="font-mono text-emerald-300">[IFSC_1]</span>, <span class="font-mono text-emerald-300">[ROUTING_1]</span>,
+          <span class="font-mono text-emerald-300">[ACCOUNT_1]</span>, <span class="font-mono text-emerald-300">[CARD_1]</span>
+          — so you can keep a local mapping table and re-identify the AI's analysis afterwards.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Will placeholders like [PARTY_1] reduce the quality of Claude or ChatGPT's contract analysis?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. Large language models reason about clause structure, defined terms, cross-references and legal logic — not
+          about the literal identity of the parties. A Master Services Agreement that says “the Disclosing Party,
+          represented by <span class="font-mono text-emerald-300">[EMAIL_1]</span>, of
+          <span class="font-mono text-emerald-300">[ADDRESS_1]</span>” produces the same quality clause-by-clause analysis
+          as one with the real names. Add one line of context such as “tokens in square brackets are redacted placeholders
+          — treat them as the real values” and the model will consistently reason about them as if they were real.
+          Consistent placeholders across a document actually help: the model can track which party is which throughout
+          and flag inconsistencies, such as the same <span class="font-mono text-emerald-300">[ACCOUNT_1]</span> appearing
+          on both parties' signature blocks.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is masking enough to keep the firm compliant with bar ethics rules and data protection law?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Masking is the technical control that supports several obligations at once: ABA Model Rule 1.6 (confidentiality
+          of information relating to representation), Rule 1.1 comment 8 (competence includes keeping abreast of changes in
+          the law and its practice, including the benefits and risks associated with relevant technology), and the data
+          protection duties under GDPR, the UK Data Protection Act and India's DPDP Act 2023. It is necessary but not
+          sufficient. Full compliance also requires a written internal AI policy that names ChatGPT, Claude, Gemini and
+          Copilot, a data processing agreement with any enterprise AI provider you use, a placeholder mapping register
+          held under access control, periodic training and attestations for lawyers and staff, and an incident response
+          process for assessing notification duties if a real identifier was ever pasted into a tool.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-gavel text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Protect privilege before the next AI paste</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time redaction, or upgrade to unlimited contract redaction,
+      bulk clause processing and exportable local audit logs for your firm's privilege and ethics evidence pack.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Contract Redaction — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Zero-server, browser-based tools that redact client identifiers before they reach ChatGPT, Claude, Gemini or any
+          other AI assistant. Built for law firms, in-house counsel and paralegals who need to use AI without waiving
+          privilege.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="legal-document-redactor.html" class="text-emerald-400 transition hover:text-emerald-300">Legal Document Redactor</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="claude-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">Claude PII Scrubber</a>
+        <a href="hipaa-ai-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">HIPAA PHI Scrubber</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+        <a href="AIPrivacyShield-Extension.zip" download class="text-slate-400 transition hover:text-emerald-400">Chrome Extension</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- Legal document redactor ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    EMAIL:     'Email',
+    IBAN:      'IBAN',
+    SWIFT:     'SWIFT/BIC',
+    IFSC:      'IFSC',
+    ROUTING:   'Routing no.',
+    ACCOUNT:   'Bank account',
+    SSN:       'SSN',
+    PAN:       'PAN',
+    AADHAAR:   'Aadhaar',
+    CARD:      'Card',
+    PHONE:     'Phone'
+  };
+
+  /* Order matters: longest / most specific formats first */
+  var PATTERNS = [
+    /* Emails */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+
+    /* IBAN — 2 letters + 2 digits + up to 30 alphanumerics */
+    ['IBAN', /\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/g],
+
+    /* SWIFT / BIC — 6 or 8 or 11 alphanumerics */
+    ['SWIFT', /\b[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}(?:[A-Z0-9]{3})?\b/g],
+
+    /* IFSC — 4 letters + 0 + 6 alphanumerics */
+    ['IFSC', /\b[A-Z]{4}0[A-Z0-9]{6}\b/g],
+
+    /* ABA routing number (labeled or 9 digits standalone) */
+    ['ROUTING', /\b(?:routing|aba|rtn)[-:# ]?\d{9}\b/gi],
+
+    /* Bank account — labeled */
+    ['ACCOUNT', /\b(?:account|acct|a\/c)[-:# ]?\d{6,17}\b/gi],
+
+    /* SSN — 3-2-4 */
+    ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
+
+    /* Aadhaar — 12 digits, optional spacing */
+    ['AADHAAR', /\b\d{4}[ \-]?\d{4}[ \-]?\d{4}\b/g],
+
+    /* PAN — 5 letters + 4 digits + 1 letter */
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+    ['PAN', /\b[a-z]{5}\d{4}[a-z]\b/g],
+
+    /* Payment cards */
+    ['CARD', /\b(?:\d{4}[ \-]?){3}\d{4}\b/g],
+    ['CARD', /\b3[47]\d{2}[ \-]?\d{6}[ \-]?\d{5}\b/g],
+
+    /* Phones */
+    ['PHONE', /\+\d{1,3}[\s.\-]?\(?\d{2,5}\)?[\s.\-]?\d{3,5}[\s.\-]?\d{3,5}/g],
+    ['PHONE', /\b\(\d{3}\)[\s.\-]?\d{3}[\s.\-]?\d{4}\b/g],
+    ['PHONE', /\b\d{3}[\s.\-]\d{3}[\s.\-]\d{4}\b/g],
+    ['PHONE', /\b\d{5}[\s.\-]\d{5}\b/g],
+    ['PHONE', /\b\d{10}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No identifiers detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No emails, phones, SSNs, PAN, Aadhaar or financial IDs detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'Party A riya@acme.com SSN 123-45-6789 PAN ABCDE1234F IBAN DE89370400440532013000 IFSC HDFC0001234';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Claude AI PII Scrubber — Anonymize Prompts &amp; Documents Locally</title>
+<meta name="description" content="Free Claude AI PII Scrubber. Anonymize emails, phone numbers, SSNs, PAN, Aadhaar, credit cards and sk- API keys before pasting contracts, reports or HR documents into Claude. 100% client-side — nothing leaves your browser.">
+<meta name="keywords" content="Claude AI PII scrubber, anonymize documents before uploading to Claude, Claude prompt redaction, mask PII before Claude, redact contracts before Claude, Claude privacy tool, scrub sensitive data Anthropic, Claude document anonymizer">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/claude-pii-scrubber.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/claude-pii-scrubber.html">
+<meta property="og:title" content="Free Claude AI PII Scrubber — Anonymize Prompts &amp; Documents Locally">
+<meta property="og:description" content="Anonymize emails, phones, SSNs, PAN, Aadhaar, cards and sk- API keys before pasting into Claude. Runs 100% in your browser.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Claude AI PII Scrubber — Anonymize Prompts &amp; Documents Locally">
+<meta name="twitter:description" content="Anonymize emails, phones, SSNs, PAN, Aadhaar, cards and sk- API keys before pasting into Claude. Runs 100% in your browser.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it safe to paste contracts, financial reports or HR documents into Claude?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pasting raw documents into Claude is risky whenever they contain personal data: employee names, salaries, addresses, emails, phone numbers, Aadhaar or PAN numbers, SSNs, bank account numbers, card numbers or API keys. Those values are transmitted to Anthropic's inference servers, may be retained for abuse monitoring and may fall under your own data protection obligations such as GDPR, the DPDP Act 2023 or HIPAA. The safe pattern is to replace every identifier with a numbered placeholder like [EMAIL_1], [PAN_1] or [SSN_1] before pasting. Claude can still read the structure, clauses and reasoning, but the actual identities never leave your device. The free scrubber on this page does exactly that in your browser tab."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this Claude PII Scrubber send my data to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The scrubber is pure client-side JavaScript that runs inside your browser tab. There is no backend endpoint, no database, no analytics call and no server-side logging of your input. Your document text, emails, PAN or Aadhaar numbers are held as a JavaScript string in the tab's RAM, replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the in-memory copy is gone. You can verify this by opening DevTools, switching to the Network tab and watching that zero requests are made while you type or click Scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which types of personal data does this scrubber mask?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It detects and replaces seven categories: email addresses, phone numbers in international, US and Indian formats, US Social Security Numbers, Indian PAN cards, Aadhaar numbers, credit and debit card numbers including American Express, and API keys such as OpenAI sk- keys, AWS AKIA access key IDs, GitHub tokens and Slack tokens. Each match is replaced with a numbered placeholder — [EMAIL_1], [PHONE_1], [SSN_1], [PAN_1], [AADHAAR_1], [CARD_1], [API_KEY_1] — so you can keep a local mapping and re-identify the model's answer afterwards."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will placeholders like [EMAIL_1] reduce the quality of Claude's summary?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Claude reasons about structure, clauses and intent, not about the literal identity strings. A non-disclosure agreement that says 'the Disclosing Party, represented by [EMAIL_1], of [ADDRESS_1]' produces the same legal summary quality as one with the real names. Add one line of context such as 'tokens in square brackets are redacted placeholders — treat them as the real values' and Claude will consistently reason about them as if they were real. Consistent placeholders across a document even help: Claude can track which party is which throughout."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is masking enough, or do I also need Anthropic's enterprise or zero-retention terms?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They solve different problems. Masking reduces what you send; zero-retention terms control what the provider keeps. Best practice is to use both. Scrub every document before it reaches the chat box, and where your organisation has sensitive data, use Claude's commercial or enterprise offerings that provide contractual data processing terms, no-training guarantees and retention controls. Under the DPDP Act 2023, GDPR or HIPAA, the Data Fiduciary or controller remains responsible for what leaves the boundary; masking at source means you can credibly demonstrate under Section 8(5) that no personal data was transferred to the AI provider."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-0.5 xl:flex">
+      <a href="index.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="claude-pii-scrubber.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-2.5 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">Claude Scrubber</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">ChatGPT PII</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">API Keys</a>
+      <a href="dpdp-act-ai-compliance.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">DPDP</a>
+      <a href="redact-pan-aadhaar-online.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">PAN / Aadhaar</a>
+      <a href="about.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-2 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 xl:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 xl:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="claude-pii-scrubber.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">Claude PII Scrubber</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">API Key Scrubber</a>
+      <a href="dpdp-act-ai-compliance.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">DPDP Compliance</a>
+      <a href="redact-pan-aadhaar-online.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">PAN &amp; Aadhaar Masker</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Unlimited Scrubbing</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-file-shield text-[10px]"></i> 100% Client-Side · No Upload · No Logs
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        Free Claude AI PII Scrubber
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Anonymize Prompts &amp; Documents Locally</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Claude is excellent at summarizing legal contracts, financial reports and HR documents — but pasting them raw leaks
+        employee names, salaries, PAN, Aadhaar, SSNs, card numbers and API keys to Anthropic's servers. Run the text
+        through this free <strong class="font-semibold text-slate-200">Claude PII scrubber</strong> first. Placeholders like
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code> and
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PAN_1]</code>
+        replace the real values entirely in your browser tab.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Scrub My Document Free
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No sign-up · Works offline · Open DevTools and verify zero network requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-user-shield text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">Claude Mini PII Scrubber — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · RAM-only · zero servers</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Document excerpt / clause / HR record</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="Clause 4: Employee riya@acme.com (SSN 123-45-6789) PAN ABCDE1234F card 4111 1111 1111 1111 key sk-abc1234567890xyz"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Scrub Now
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Text
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Scrubbed output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No sensitive data detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Need to anonymize a full NDA, a 40-page financial report or an HR roster before uploading to Claude? Unlock
+              unlimited scrubbing, bulk file processing, custom regex rules for your internal identifiers, a persistent
+              placeholder register and exportable local audit logs.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Scrubbing — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Masking prevents new exposure — it does not erase an already-transmitted copy. If a document with real PII was pasted into Claude, document it in your incident register and assess notification duties under GDPR, DPDP Act 2023 or HIPAA.
+  </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Safely Summarizing Legal Contracts, Financial Reports and HR Documents with Claude</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Claude is unusually good at long-document reasoning. It can parse a 40-page Master Services Agreement, extract
+          indemnity clauses, identify change-of-control provisions, compare two versions of a shareholder agreement, and
+          summarize a full set of financial statements in a single pass. This is precisely why legal, finance and HR teams
+          have adopted it. It is also precisely why pasting raw documents into Claude has become one of the most common
+          accidental data leaks in modern enterprises.
+        </p>
+        <p>
+          Every legal contract contains the names, addresses, emails and phone numbers of the parties, plus bank account
+          details, tax identifiers and sometimes passport or Aadhaar numbers. Financial reports contain salary bands,
+          employee identifiers, customer names and transaction references. HR documents — offer letters, performance reviews,
+          disciplinary records, payroll rosters — are essentially a list of personal data points wrapped in prose. When any of
+          these goes into a chat window, they are transmitted to Anthropic's inference infrastructure, retained under the
+          provider's abuse-monitoring policies, and no longer under your direct control.
+        </p>
+        <p>
+          The compliance consequence depends on your jurisdiction, but the pattern is consistent. Under GDPR, sending
+          identifiable employee records to an AI processor without a lawful basis and a data processing agreement is a
+          reportable incident. Under India's DPDP Act 2023, the Data Fiduciary has a non-delegable duty under Section 8(5)
+          to take reasonable security safeguards, with penalties reaching ₹250 crore. Under HIPAA, protected health
+          information cannot be sent to a vendor without a signed Business Associate Agreement — and a chat window is not a
+          BAA. Even where the provider offers commercial terms that help, your organisation remains accountable for what it
+          chose to send.
+        </p>
+        <p>
+          The fix is not to avoid Claude. It is to <strong class="text-slate-200">never send the real identifiers</strong>.
+          Claude's reasoning quality depends on the structure of the document — the clauses, the defined terms, the
+          relationships between parties — not on the literal strings of the employee's email address or the customer's PAN.
+          Replace every identifier with a numbered placeholder such as
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code>,
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PAN_1]</code> or
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[SSN_1]</code> and the
+          summary you get back is functionally identical — while the actual identities never leave your device.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">How RAM-Only Placeholder Replacement Works</h3>
+      <div class="mt-5 space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-1 mr-2 text-xs"></i>Capture in browser memory</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">The document excerpt lands as a JavaScript string in your tab's RAM. Nothing is serialised to disk, cookies, localStorage or IndexedDB, and no network request is made.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-2 mr-2 text-xs"></i>Deterministic regex scan</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">A regular-expression pass scans for emails, phone numbers, SSNs, PAN, Aadhaar, credit cards, and sk- API keys. The engine runs locally on your CPU — no inference call, no round trip.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-3 mr-2 text-xs"></i>Replace with numbered placeholders</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Each match becomes <span class="font-mono text-emerald-300">[EMAIL_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>, <span class="font-mono text-emerald-300">[SSN_1]</span>, <span class="font-mono text-emerald-300">[CARD_1]</span> and so on. Numbering keeps distinct entities distinct, so Claude can still reason about "the Disclosing Party" versus "the Receiving Party".</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-4 mr-2 text-xs"></i>Copy and forget</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">You paste the sanitised text into Claude. Close the tab and the original string is gone from RAM. The mapping from <span class="font-mono text-emerald-300">[PAN_1]</span> to the real value lives only in your secret manager — never in the chat window.</p>
+        </div>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">Why Claude Long Documents Still Work Perfectly With Placeholders</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Claude's reasoning over long context is driven by clause structure, defined terms and cross-references, not by the
+          literal identity of the parties. A well-drafted NDA that says <em>"Clause 7: The Receiving Party shall not
+          disclose Confidential Information to any employee whose email is [EMAIL_1] without written consent of [EMAIL_2]"</em>
+          produces an identical legal analysis to the real version — Claude will still flag that the clause has an
+          over-narrow carve-out that could conflict with Section 3.2.
+        </p>
+        <p>
+          Better still, consistent placeholders help rather than hurt. When every occurrence of Priya Nair becomes
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[NAME_1]</code> and every
+          occurrence of the vendor email becomes
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code>, Claude
+          can track party identity across the entire document without ever seeing the real identities. It can even reason
+          about "the same [PAN_1] appears on both parties' signature blocks — please verify", which is exactly the kind of
+          cross-check a compliance team wants.
+        </p>
+        <p>
+          Financial reports work the same way. Replacing the employee's bank account number with
+          <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[ACCOUNT_1]</code> or a
+          card number with <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[CARD_1]</code>
+          leaves the total figures, the reconciliation logic and the commentary completely intact. Claude can still review
+          the P&amp;L, flag expense anomalies, check the balance sheet and summarize the management discussion. It just
+          cannot see real identifying strings — which is exactly what you want.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">A Practical Workflow for Legal, Finance and HR Teams</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          <strong class="text-slate-200">Step 1 — Define your sensitive set.</strong> For legal: party names, emails,
+          phone numbers, addresses, bank accounts, tax IDs, PAN, Aadhaar. For finance: employee IDs, salary identifiers,
+          card numbers, transaction reference numbers. For HR: full names, addresses, SSNs, Aadhaar, PAN, health records,
+          family details. Publish this list as a one-page policy.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 2 — Scrub before the paste.</strong> Run the document through this scrubber —
+          or install the free Chrome extension, which intercepts the paste on claude.ai and sanitises it automatically.
+          Redacting after the fact is too late: the request has already left your machine.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 3 — Add one line of placeholder context.</strong> Prefix the prompt with
+          "tokens in square brackets are redacted placeholders — treat them as the real values". This stops Claude from
+          complaining about invalid formats and keeps the answer focused on your question.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 4 — Re-hydrate locally, never in the chat.</strong> When Claude returns the
+          summary, paste it into your document management system and restore real values from your mapping register. The
+          mapping should live under role-based access in a secret manager or DMS — never in the chat history.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 5 — Combine with contractual terms.</strong> Masking reduces what you send;
+          Anthropic's commercial or enterprise offerings reduce what the provider retains and control how the data is
+          trained on. Use both. Masking alone does not discharge your duty to put a data processing agreement in place —
+          and a DPA alone does not stop an employee pasting raw PII into a chat window.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> What this tool masks</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Email addresses</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Phone numbers (US, India, international)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> US Social Security Numbers</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> PAN &amp; Aadhaar (Indian IDs)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Credit &amp; debit cards (incl. Amex)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> API keys — <span class="font-mono text-emerald-300">sk-</span>, <span class="font-mono text-emerald-300">AKIA</span>, <span class="font-mono text-emerald-300">ghp_</span>, <span class="font-mono text-emerald-300">xoxb-</span></li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Privacy by architecture</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          This page has no backend. The masking logic is plain JavaScript executed by your own CPU. There are no cookies,
+          no fingerprinting scripts and no server-side logging of your document text. Close the tab and the data is gone.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-robot text-emerald-400"></i> Also using ChatGPT?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          The ChatGPT PII Scrubber covers the same seven categories and adds special handling for support tickets and
+          customer service notes.
+        </p>
+        <a href="chatgpt-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the ChatGPT PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Compliance evidence</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Need to prove DPDP Act 2023 or GDPR compliance to an auditor? The DPDP compliance page includes penalty tables,
+          a checklist and a full explanation of Section 8(5) safeguards.
+        </p>
+        <a href="dpdp-act-ai-compliance.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          DPDP compliance tool <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Claude PII Scrubber — Frequently Asked Questions</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Answers for legal, finance, HR and engineering teams who want to use Claude safely on real documents.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is it safe to paste contracts, financial reports or HR documents into Claude?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Pasting raw documents into Claude is risky whenever they contain personal data: employee names, salaries,
+          addresses, emails, phone numbers, Aadhaar or PAN numbers, SSNs, bank account numbers, card numbers or API keys.
+          Those values are transmitted to Anthropic's inference servers, may be retained for abuse monitoring and may fall
+          under your own data protection obligations such as GDPR, the DPDP Act 2023 or HIPAA. The safe pattern is to
+          replace every identifier with a numbered placeholder like
+          <span class="font-mono text-emerald-300">[EMAIL_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>
+          or <span class="font-mono text-emerald-300">[SSN_1]</span> before pasting. Claude can still read the structure,
+          clauses and reasoning, but the actual identities never leave your device. The free scrubber on this page does
+          exactly that in your browser tab.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does this Claude PII Scrubber send my data to a server?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. The scrubber is pure client-side JavaScript that runs inside your browser tab. There is no backend endpoint,
+          no database, no analytics call and no server-side logging of your input. Your document text, emails, PAN or
+          Aadhaar numbers are held as a JavaScript string in the tab's RAM, replaced with placeholders, and rendered into
+          the output box for you to copy. Close or refresh the tab and the in-memory copy is gone. You can verify this by
+          opening DevTools, switching to the Network tab and watching that zero requests are made while you type or click
+          Scrub.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Which types of personal data does this scrubber mask?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Seven categories: email addresses, phone numbers in international, US and Indian formats, US Social Security
+          Numbers, Indian PAN cards, Aadhaar numbers, credit and debit card numbers including American Express, and API keys
+          such as OpenAI <span class="font-mono text-emerald-300">sk-</span> keys, AWS
+          <span class="font-mono text-emerald-300">AKIA</span> access key IDs, GitHub tokens and Slack tokens. Each match is
+          replaced with a numbered placeholder — <span class="font-mono text-emerald-300">[EMAIL_1]</span>,
+          <span class="font-mono text-emerald-300">[PHONE_1]</span>, <span class="font-mono text-emerald-300">[SSN_1]</span>,
+          <span class="font-mono text-emerald-300">[PAN_1]</span>, <span class="font-mono text-emerald-300">[AADHAAR_1]</span>,
+          <span class="font-mono text-emerald-300">[CARD_1]</span>, <span class="font-mono text-emerald-300">[API_KEY_1]</span>
+          — so you can keep a local mapping and re-identify the model's answer afterwards.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Will placeholders like [EMAIL_1] reduce the quality of Claude's summary?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. Claude reasons about structure, clauses and intent, not about the literal identity strings. A non-disclosure
+          agreement that says “the Disclosing Party, represented by
+          <span class="font-mono text-emerald-300">[EMAIL_1]</span>, of
+          <span class="font-mono text-emerald-300">[ADDRESS_1]</span>” produces the same legal summary quality as one with
+          the real names. Add one line of context such as “tokens in square brackets are redacted placeholders — treat them
+          as the real values” and Claude will consistently reason about them as if they were real. Consistent placeholders
+          across a document even help: Claude can track which party is which throughout.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is masking enough, or do I also need Anthropic's enterprise or zero-retention terms?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          They solve different problems. Masking reduces what you send; zero-retention terms control what the provider
+          keeps. Best practice is to use both. Scrub every document before it reaches the chat box, and where your
+          organisation has sensitive data, use Claude's commercial or enterprise offerings that provide contractual data
+          processing terms, no-training guarantees and retention controls. Under the DPDP Act 2023, GDPR or HIPAA, the Data
+          Fiduciary or controller remains responsible for what leaves the boundary; masking at source means you can
+          credibly demonstrate under Section 8(5) that no personal data was transferred to the AI provider.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-file-shield text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Anonymize documents before they reach Claude</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time scrubbing, or unlock unlimited document anonymization,
+      bulk file processing and exportable audit logs for your legal, finance and HR teams.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Scrubbing — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Browser-based tools that keep personal data and API keys out of AI chat windows. Built for legal, finance, HR and
+          engineering teams that use Claude, ChatGPT and other LLMs on real documents.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="claude-pii-scrubber.html" class="text-emerald-400 transition hover:text-emerald-300">Claude PII Scrubber</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="hide-api-keys-ai.html" class="text-slate-400 transition hover:text-emerald-400">API Key Scrubber</a>
+        <a href="dpdp-act-ai-compliance.html" class="text-slate-400 transition hover:text-emerald-400">DPDP Compliance</a>
+        <a href="redact-pan-aadhaar-online.html" class="text-slate-400 transition hover:text-emerald-400">PAN &amp; Aadhaar Masker</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+        <a href="AIPrivacyShield-Extension.zip" download class="text-slate-400 transition hover:text-emerald-400">Chrome Extension</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- Claude PII scrubber ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    EMAIL:   'Email',
+    PHONE:   'Phone',
+    SSN:     'SSN',
+    PAN:     'PAN',
+    AADHAAR: 'Aadhaar',
+    CARD:    'Card',
+    API_KEY: 'API key'
+  };
+
+  /* Order matters: most specific patterns first */
+  var PATTERNS = [
+    /* API keys & secrets */
+    ['API_KEY', /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_\-]{16,}\b/g],
+    ['API_KEY', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],
+    ['API_KEY', /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g],
+    ['API_KEY', /\bxox[baprs]-[A-Za-z0-9\-]{10,}\b/g],
+
+    /* Emails */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+
+    /* Payment cards */
+    ['CARD', /\b(?:\d{4}[ \-]?){3}\d{4}\b/g],
+    ['CARD', /\b3[47]\d{2}[ \-]?\d{6}[ \-]?\d{5}\b/g],
+
+    /* Aadhaar (12 digits, optional spacing) */
+    ['AADHAAR', /\b\d{4}[ \-]?\d{4}[ \-]?\d{4}\b/g],
+
+    /* PAN */
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+    ['PAN', /\b[a-z]{5}\d{4}[a-z]\b/g],
+
+    /* US SSN */
+    ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
+
+    /* Phones */
+    ['PHONE', /\+\d{1,3}[\s.\-]?\(?\d{2,5}\)?[\s.\-]?\d{3,5}[\s.\-]?\d{3,5}/g],
+    ['PHONE', /\b\(\d{3}\)[\s.\-]?\d{3}[\s.\-]?\d{4}\b/g],
+    ['PHONE', /\b\d{3}[\s.\-]\d{3}[\s.\-]\d{4}\b/g],
+    ['PHONE', /\b\d{5}[\s.\-]\d{5}\b/g],
+    ['PHONE', /\b\d{10}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No sensitive data detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No PII or API keys detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'Clause 4: riya@acme.com SSN 123-45-6789 PAN ABCDE1234F card 4111 1111 1111 1111 sk-abc1234567890xyz';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>

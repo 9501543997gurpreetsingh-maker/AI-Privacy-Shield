@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Online PAN &amp; Aadhaar Number Masker — 100% Browser-Based Privacy</title>
+<meta name="description" content="Mask PAN cards and Aadhaar numbers online free. Redact Indian PAN, Aadhaar, UPI IDs and phone numbers before pasting into ChatGPT or any AI tool. 100% browser-based — nothing is uploaded, logged or stored.">
+<meta name="keywords" content="mask PAN card and Aadhaar number online free, redact Indian IDs before AI, PAN card masker online, Aadhaar number redaction tool, hide Aadhaar number before ChatGPT, UPI ID masker, Indian PII scrubber, browser-based PAN masker">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/redact-pan-aadhaar-online.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/redact-pan-aadhaar-online.html">
+<meta property="og:title" content="Free Online PAN &amp; Aadhaar Number Masker — 100% Browser-Based Privacy">
+<meta property="og:description" content="Redact Indian PAN, Aadhaar, UPI IDs and phone numbers before pasting into AI tools. Runs entirely in your browser — zero uploads, zero logs.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Online PAN &amp; Aadhaar Number Masker — 100% Browser-Based Privacy">
+<meta name="twitter:description" content="Redact Indian PAN, Aadhaar, UPI IDs and phone numbers before pasting into AI tools. Runs entirely in your browser.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it safe to upload my PAN card or Aadhaar number to an online masking website?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Usually not. Most free online masking tools operate by sending your pasted text to a cloud server, running a regular expression there, and returning the result. That means your Aadhaar number or PAN card has already been transmitted over the internet and likely written into a server log, a request body or a database backup — even if the site claims to delete it after processing. Aadhaar is a 12-digit identifier issued by UIDAI and PAN is a 10-character identifier issued by the Income Tax Department; both are sensitive personal data under India's DPDP Act 2023 and permanent identifiers that cannot be reissued if leaked. The safest option is a browser-based tool like this one, where the masking happens in your own tab's memory and nothing is ever sent over the network. You can verify this by opening DevTools, switching to the Network tab and confirming that zero requests are made while you type or click Scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does a masked PAN or Aadhaar number look like after redaction?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The scrubber replaces each match with a numbered placeholder rather than a partial mask. For example, PAN ABCDE1234F becomes [PAN_1], Aadhaar 1234 5678 9012 becomes [AADHAAR_1], UPI riya@okhdfcbank becomes [UPI_1], and a phone number +91 98765 43210 becomes [PHONE_1]. Numbered placeholders are better than partial masks such as XXXXX1234F because they preserve the distinction between different values: the language model can still reason about the fact that two different customers have two different PANs, without ever seeing either real number. You keep a private mapping table locally so you can re-hydrate the AI's answer afterwards."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this free PAN and Aadhaar masker store or log my data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The entire scrubbing engine is plain JavaScript that runs inside your browser tab. There is no backend endpoint, no database, no analytics call and no server-side logging of your input. Your Aadhaar number, PAN card, UPI ID and phone number are held briefly as a JavaScript string in the tab's RAM, replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the in-memory copy is discarded. The page has no cookies, no fingerprinting scripts and no third-party trackers that could observe the text you paste."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the free tool limited, and what does the paid plan add?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The free tier masks up to 100 characters per run, which is enough for short KYC snippets, a single customer record or an error message. The paid plan unlocks unlimited character counts, bulk processing of CSV and Excel exports, custom regex rules for your internal customer IDs, a persistent placeholder mapping register, and exportable local audit logs for DPDP compliance evidence packs. Pricing is a $9 Day Pass for occasional use or $199/mo Enterprise for teams that need shared rules and audit history. Both are available from the upgrade button on this page."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is masking my PAN and Aadhaar enough to be DPDP Act 2023 compliant?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Masking is a technical safeguard that directly supports the Section 8(5) duty to take reasonable security safeguards to prevent a personal data breach. It is necessary but not sufficient on its own. Full compliance also requires a lawful basis and a consent notice under Section 5 and Section 6, a written internal policy prohibiting raw personal data in AI prompts, a placeholder mapping register held under access control, employee training and attestations, and an incident register for assessing notification duties under Section 8(6). The enterprise plan adds exportable audit logs and custom rules that make assembling this evidence pack much faster during a Data Protection Board inquiry."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-0.5 xl:flex">
+      <a href="index.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="redact-pan-aadhaar-online.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-2.5 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">PAN &amp; Aadhaar</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">API Keys</a>
+      <a href="dpdp-act-ai-compliance.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">DPDP Compliance</a>
+      <a href="about.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-2 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 xl:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 xl:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="redact-pan-aadhaar-online.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">PAN &amp; Aadhaar Masker</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="hide-api-keys-ai.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">API Key Scrubber</a>
+      <a href="dpdp-act-ai-compliance.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">DPDP Compliance</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Unlimited Masking</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-id-card text-[10px]"></i> 100% Browser-Based · No Upload · No Logs
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        Free Online PAN &amp; Aadhaar Number Masker
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">100% Browser-Based Privacy</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Do not paste a real PAN card or Aadhaar number into an AI tool — and do not paste it into a cloud masking website
+        either. This free <strong class="font-semibold text-slate-200">PAN &amp; Aadhaar masker</strong> runs entirely in
+        your browser tab. It replaces PAN, Aadhaar, UPI IDs and phone numbers with safe placeholders like
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PAN_1]</code> and
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[AADHAAR_1]</code>
+        before any text leaves your device.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Mask My IDs Free
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No sign-up · Works offline · Open DevTools and verify zero network requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-id-card text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">PAN &amp; Aadhaar Masker — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · Indian ID formats · RAM-only processing</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Paste KYC text / customer record</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="characters" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="PAN ABCDE1234F, Aadhaar 1234 5678 9012, UPI riya@okhdfcbank, phone +91 98765 43210"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Mask IDs
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Text
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Masked output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No IDs detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Need to mask a whole KYC file, a CSV of 500 customer records, an Excel export or a multi-paragraph AI prompt?
+              Unlock unlimited masking, bulk file processing, custom rules for your internal customer IDs and exportable
+              local audit logs for DPDP compliance evidence.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Masking — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Masking prevents new exposure — it does not erase an already-transmitted copy. If a real PAN or Aadhaar was ever pasted into a cloud tool, document it in your incident register and assess duties under Section 8(6) of the DPDP Act 2023.
+  </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Why Uploading PAN / Aadhaar Text to Cloud Servers Is Dangerous</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Search for “mask PAN card and Aadhaar number online” and you will find dozens of free websites that let you paste
+          text and get back a redacted version. Almost all of them work the same way: your input is sent in an HTTP request to
+          a server, a regular expression runs there, and the masked string is returned in the response. The site may promise
+          that “we do not store your data”, but by the time you have clicked the button, your Aadhaar number has already
+          crossed the internet and touched infrastructure you do not control.
+        </p>
+        <p>
+          That first hop is where the risk begins. Web servers keep access logs. Reverse proxies keep request bodies for
+          debugging. Application performance monitors capture slow queries and payloads. CDNs retain request buffers.
+          Crash reporting tools like Sentry or Rollbar can snapshot the exact request that failed. Backup systems copy
+          everything, including the logs, for months. Even if the company deletes the raw text from its application database
+          within seconds, copies routinely survive in six other places that were never designed to be deleted.
+        </p>
+        <p>
+          PAN and Aadhaar are unusually sensitive identifiers. <strong class="text-slate-200">Aadhaar</strong> is a 12-digit
+          number issued by UIDAI that is linked to biometrics and is used for KYC across banks, telecom and government
+          schemes. <strong class="text-slate-200">PAN</strong> is a 10-character alphanumeric identifier issued by the Income
+          Tax Department that is required for every financial transaction above prescribed thresholds. Neither can be
+          reissued. If an Aadhaar number leaks, the victim cannot simply call up UIDAI and ask for a new one — the number is
+          permanent for life, and any future breach of that number's linkage compounds the damage. This is precisely why
+          Aadhaar and PAN are treated as sensitive personal data under India's Digital Personal Data Protection Act, 2023.
+        </p>
+        <p>
+          The threat is not theoretical. Indian data leaks involving PAN and Aadhaar records have repeatedly surfaced on
+          breach forums, and phishing operators routinely use leaked Aadhaar and PAN fragments to impersonate victims during
+          KYC calls to banks and telecom providers. A cloud masking site that keeps logs becomes one more place from which
+          those numbers can leak. The convenience of a five-second free tool is not worth handing a permanent government
+          identifier to a server whose security posture you cannot audit.
+        </p>
+        <p>
+          There is a second, quieter risk: the clipboard. When a cloud masking site returns your masked text, it is also
+          writing the original (if only briefly) to your operating system's clipboard history. On macOS, Windows and Android,
+          the clipboard retains recent entries for hours or days. Any other app that reads the clipboard — a password
+          manager, a clipboard sync service, a browser extension with broad permissions — may capture the raw Aadhaar number
+          before you have even noticed. A browser-RAM-only tool avoids this by never asking you to copy the raw value
+          anywhere outside the tab.
+        </p>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">How Client-Side RAM-Only Redaction Works</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          This page has no backend. There is no API endpoint, no database, no analytics call and no server-side logging of
+          your input. Every step of the masking happens inside your own browser tab, on your own CPU, using plain JavaScript.
+          Here is exactly what happens when you paste a PAN card and Aadhaar number and press <em>Mask IDs</em>.
+        </p>
+      </div>
+      <div class="mt-5 space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-1 mr-2 text-xs"></i>Capture in local memory</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Your pasted text is stored as a JavaScript string in the browser tab's RAM. Nothing is serialised to disk, cookies, localStorage or IndexedDB, and no network request is made at this stage.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-2 mr-2 text-xs"></i>Pattern match against Indian ID formats</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">A deterministic regular-expression pass scans for Aadhaar (12 digits, optionally spaced), PAN (<span class="font-mono text-emerald-300">[A-Z]{5}[0-9]{4}[A-Z]</span>), UPI IDs with common Indian handles, and Indian mobile numbers. The engine runs locally; there is no inference call and no round trip to any server.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-3 mr-2 text-xs"></i>Replace with numbered placeholders</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Each match becomes <span class="font-mono text-emerald-300">[AADHAAR_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>, <span class="font-mono text-emerald-300">[UPI_1]</span> or <span class="font-mono text-emerald-300">[PHONE_1]</span>. Numbering preserves the distinction between different values, so an AI model can still reason about “customer one has one PAN and customer two has a different PAN” without seeing either real number.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-4 mr-2 text-xs"></i>Copy and forget</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">You copy only the masked text into ChatGPT or another AI tool. The original Aadhaar number is discarded from RAM when the tab is closed or refreshed. The mapping from <span class="font-mono text-emerald-300">[PAN_1]</span> to the real value lives only in your own head or your secret manager — never in the chat window.</p>
+        </div>
+      </div>
+
+      <h2 class="mt-12 text-xl font-bold text-white">A Safe Workflow for Indian KYC Text and AI Prompts</h2>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          <strong class="text-slate-200">Step 1 — Treat every paste as hostile.</strong> Customer tickets, KYC screenshots,
+          loan applications, insurance claim emails and bank statements all carry PANs and Aadhaar numbers. Assume the text
+          contains sensitive identifiers until you have proven otherwise.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 2 — Mask before the value enters the chat.</strong> Run the snippet through
+          this scrubber — or install the free Chrome extension, which intercepts the paste on chat.openai.com and claude.ai
+          and sanitises it automatically. Redacting after the fact is too late: the request has already left your machine.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 3 — Add one line of placeholder context.</strong> Prefix the prompt with
+          “tokens in square brackets are redacted placeholders, treat them as the real values”. This keeps the model focused
+          on your actual question and stops it complaining about invalid formats.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 4 — Re-hydrate locally, never in the chat.</strong> Paste the answer back into
+          your document and restore the real values from your own mapping register. The mapping should live in your DMS or
+          secret manager under role-based access — not in a text file on the desktop and never in the chat history.
+        </p>
+        <p>
+          <strong class="text-slate-200">Step 5 — Document and train.</strong> Under Section 8(5) of the DPDP Act 2023,
+          reasonable safeguards include organisational measures, not just technical ones. Publish a short internal AI usage
+          policy, run a quarterly training session, and keep signed attestations. That pack is what an auditor will ask for.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> Indian formats masked</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> PAN card (<span class="font-mono text-emerald-300">ABCDE1234F</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Aadhaar (12 digits, spaced or continuous)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> UPI IDs (<span class="font-mono text-emerald-300">@okhdfcbank</span>, <span class="font-mono text-emerald-300">@ybl</span>, <span class="font-mono text-emerald-300">@paytm</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Indian mobile numbers (<span class="font-mono text-emerald-300">+91 98765 43210</span>)</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Why browser-based wins</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          A cloud masking site receives your raw Aadhaar number on its server. A browser-RAM-only masker does not. The
+          original value never crosses your network, never hits a log file and never becomes a breach notification — which
+          is the strongest possible Section 8(5) safeguard.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> DPDP Act 2023</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Aadhaar and PAN are sensitive personal data under India's DPDP Act. Penalties for failure to take reasonable
+          security safeguards reach ₹250 crore. See the full compliance breakdown.
+        </p>
+        <a href="dpdp-act-ai-compliance.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          DPDP compliance tool <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-code text-emerald-400"></i> Developer secrets too?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          If your team pastes stack traces into ChatGPT, use the API Key Scrubber — it masks
+          <span class="font-mono text-emerald-300">sk-</span>, <span class="font-mono text-emerald-300">AKIA</span>,
+          <span class="font-mono text-emerald-300">ghp_</span> tokens, JWTs and internal IPs.
+        </p>
+        <a href="hide-api-keys-ai.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the API Key Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">PAN &amp; Aadhaar Masking — Frequently Asked Questions</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Answers for Indian users, compliance officers and developers who need to redact government IDs before using AI tools.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is it safe to upload my PAN card or Aadhaar number to an online masking website?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Usually not. Most free online masking tools work by sending your pasted text to a cloud server, running a regular
+          expression there, and returning the result. That means your Aadhaar number or PAN card has already been transmitted
+          over the internet and likely written into a server log, a request body or a database backup — even if the site
+          claims to delete it after processing. Aadhaar is a 12-digit identifier issued by UIDAI and PAN is a 10-character
+          identifier issued by the Income Tax Department; both are sensitive personal data under India's DPDP Act 2023 and
+          permanent identifiers that cannot be reissued if leaked. The safest option is a browser-based tool like this one,
+          where the masking happens in your own tab's memory and nothing is ever sent over the network. You can verify this
+          by opening DevTools, switching to the Network tab and confirming that zero requests are made while you type or
+          click Scrub.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>What does a masked PAN or Aadhaar number look like after redaction?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          The scrubber replaces each match with a numbered placeholder rather than a partial mask. For example, PAN
+          <span class="font-mono text-emerald-300">ABCDE1234F</span> becomes <span class="font-mono text-emerald-300">[PAN_1]</span>,
+          Aadhaar <span class="font-mono text-emerald-300">1234 5678 9012</span> becomes
+          <span class="font-mono text-emerald-300">[AADHAAR_1]</span>, UPI
+          <span class="font-mono text-emerald-300">riya@okhdfcbank</span> becomes
+          <span class="font-mono text-emerald-300">[UPI_1]</span>, and a phone number
+          <span class="font-mono text-emerald-300">+91 98765 43210</span> becomes
+          <span class="font-mono text-emerald-300">[PHONE_1]</span>. Numbered placeholders are better than partial masks such
+          as <span class="font-mono text-slate-300">XXXXX1234F</span> because they preserve the distinction between different
+          values: the language model can still reason about the fact that two different customers have two different PANs,
+          without ever seeing either real number. You keep a private mapping table locally so you can re-hydrate the AI's
+          answer afterwards.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does this free PAN and Aadhaar masker store or log my data?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. The entire scrubbing engine is plain JavaScript that runs inside your browser tab. There is no backend
+          endpoint, no database, no analytics call and no server-side logging of your input. Your Aadhaar number, PAN card,
+          UPI ID and phone number are held briefly as a JavaScript string in the tab's RAM, replaced with placeholders, and
+          rendered into the output box for you to copy. Close or refresh the tab and the in-memory copy is discarded. The
+          page has no cookies, no fingerprinting scripts and no third-party trackers that could observe the text you paste.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is the free tool limited, and what does the paid plan add?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          The free tier masks up to 100 characters per run, which is enough for short KYC snippets, a single customer record
+          or an error message. The paid plan unlocks unlimited character counts, bulk processing of CSV and Excel exports,
+          custom regex rules for your internal customer IDs, a persistent placeholder mapping register, and exportable local
+          audit logs for DPDP compliance evidence packs. Pricing is a <strong class="text-slate-200">$9 Day Pass</strong> for
+          occasional use or <strong class="text-slate-200">$199/mo Enterprise</strong> for teams that need shared rules and
+          audit history. Both are available from the upgrade button on this page.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is masking my PAN and Aadhaar enough to be DPDP Act 2023 compliant?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Masking is a technical safeguard that directly supports the Section 8(5) duty to take reasonable security
+          safeguards to prevent a personal data breach. It is necessary but not sufficient on its own. Full compliance also
+          requires a lawful basis and a consent notice under Section 5 and Section 6, a written internal policy prohibiting
+          raw personal data in AI prompts, a placeholder mapping register held under access control, employee training and
+          attestations, and an incident register for assessing notification duties under Section 8(6). The enterprise plan
+          adds exportable audit logs and custom rules that make assembling this evidence pack much faster during a Data
+          Protection Board inquiry.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-id-card text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Stop exposing PAN and Aadhaar to cloud servers</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time masking, or unlock unlimited masking, bulk file processing
+      and exportable audit logs for your DPDP compliance evidence pack.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Masking — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Browser-based tools that keep Indian IDs, personal data and API keys out of AI chat windows. Built for developers,
+          compliance teams and privacy-conscious professionals across India.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="redact-pan-aadhaar-online.html" class="text-emerald-400 transition hover:text-emerald-300">PAN &amp; Aadhaar Masker</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="hide-api-keys-ai.html" class="text-slate-400 transition hover:text-emerald-400">API Key Scrubber</a>
+        <a href="dpdp-act-ai-compliance.html" class="text-slate-400 transition hover:text-emerald-400">DPDP Compliance</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- PAN / Aadhaar scrubber ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    AADHAAR: 'Aadhaar',
+    PAN: 'PAN',
+    UPI: 'UPI ID',
+    PHONE: 'Phone'
+  };
+
+  /* Order matters: Aadhaar (12 digits) before phone (10 digits),
+     and email-shaped strings should not be swallowed by UPI first
+     when they carry a real TLD. We keep UPI handles explicit. */
+  var PATTERNS = [
+    /* Aadhaar — 12 digits, optional spaces or hyphens */
+    ['AADHAAR', /\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b/g],
+    /* PAN — 5 letters + 4 digits + 1 letter (uppercase; allow lower via separate pass) */
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+    ['PAN', /\b[a-z]{5}\d{4}[a-z]\b/g],
+    /* UPI IDs — explicit Indian handles */
+    ['UPI', /\b[A-Za-z0-9._\-]{2,}@(?:okhdfcbank|okicici|okaxis|oksbi|okbizaxis|ybl|paytm|upi|apl|ibl|axl|yapl|jio|airtel|fbl|kotak|indus|barodampay|timecosmos|pingpay|freecharge|naviaxis|abfspay|dlb|axisb|idfcbank|waaxis|wahdfcbank|waicici|wasbi)\b/gi],
+    /* Indian mobile — +91 prefix with spacing */
+    ['PHONE', /(?:\+?91[\s\-]?)?[6-9]\d{4}[\s\-]?\d{5}\b/g],
+    ['PHONE', /\b(?:\+?91[\s\-]?)?[6-9]\d{9}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No IDs detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No PAN, Aadhaar, UPI ID or phone number detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'PAN ABCDE1234F, Aadhaar 1234 5678 9012, UPI riya@okhdfcbank, phone +91 98765 43210';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>

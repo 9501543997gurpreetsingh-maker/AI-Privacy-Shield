@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Data Masker for AI — Redact Card, UPI &amp; PAN Numbers Locally</title>
+<meta name="description" content="Free Financial Data Masker for AI. Redact credit cards, UPI IDs, PAN, Aadhaar, SSNs and emails before pasting invoices, tax spreadsheets or financial reports into ChatGPT. 100% client-side — nothing leaves your browser.">
+<meta name="keywords" content="mask financial data before ChatGPT, redact credit cards before AI, redact bank accounts before ChatGPT, financial data masker AI, UPI ID masker, PAN redaction tool, accountant AI privacy, CA AI compliance, invoice redaction ChatGPT">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/financial-data-masker-ai.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/financial-data-masker-ai.html">
+<meta property="og:title" content="Financial Data Masker for AI — Redact Card, UPI &amp; PAN Numbers Locally">
+<meta property="og:description" content="Redact credit cards, UPI IDs, PAN, Aadhaar, SSNs and emails before pasting invoices or financial reports into ChatGPT. Runs 100% in your browser.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Financial Data Masker for AI — Redact Card, UPI &amp; PAN Numbers Locally">
+<meta name="twitter:description" content="Redact credit cards, UPI IDs, PAN, Aadhaar, SSNs and emails before pasting invoices or financial reports into ChatGPT.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it safe to paste invoices or bank statements into ChatGPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not raw. An invoice contains the customer name, billing address, email, phone number, PAN or GSTIN, bank account number, IFSC code, UPI ID and sometimes a card number on the payment slip. A bank statement contains account numbers, transaction references, counterparty names and UPI IDs row after row. Pasting any of that into ChatGPT transmits financial identifiers to a third-party AI provider and, in consumer tiers, may allow the text to be reviewed by humans or used to improve future models. The regulatory exposure is concrete: card numbers in a chat window breach PCI-DSS scope rules, GDPR Article 32 requires appropriate technical safeguards for personal data, India's DPDP Act 2023 Section 8(5) imposes a duty to take reasonable security safeguards with penalties reaching Rs 250 crore, and ICAI guidance expects chartered accountants to protect client confidentiality. The safe pattern is to replace every financial identifier with a numbered placeholder such as [CARD_1], [UPI_1], [PAN_1] or [ACCOUNT_1] before the paste. The AI still extracts the totals, reconciles the entries and summarizes the report — but the real numbers never leave your device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this financial data masker send my data to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The entire scrubbing engine is plain JavaScript that runs inside your browser tab. There is no backend endpoint, no database, no analytics call and no server-side logging of your input. Invoice text, bank statement rows, card numbers, UPI IDs, PAN, Aadhaar and SSNs are held briefly as a JavaScript string in the tab's RAM, replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the in-memory copy is discarded. You can verify this by opening DevTools, switching to the Network tab and confirming that zero requests are made while you type or click Scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which financial identifiers does this tool mask?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It detects and replaces six categories: credit and debit card numbers including Visa, Mastercard and American Express; UPI IDs with common Indian handles such as @okhdfcbank, @okicici, @okaxis, @oksbi, @ybl, @paytm and @upi; Indian PAN cards in the standard five letters, four digits, one letter format; Aadhaar numbers, either continuous or spaced; US Social Security Numbers in the three-two-four format; and email addresses. Each match is replaced with a numbered placeholder — [CARD_1], [UPI_1], [PAN_1], [AADHAAR_1], [SSN_1] or [EMAIL_1] — so you can keep a local mapping table and re-identify the AI's analysis afterwards."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will masking account numbers and PAN reduce the quality of AI's financial analysis?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Large language models analyze financial documents by understanding structure, totals, categories, dates, line-item relationships and anomalies — not by knowing the literal value of an account number or a PAN. An invoice that reads 'Bill to [CUSTOMER_1], PAN [PAN_1], bank account [ACCOUNT_1], UPI [UPI_1], total Rs 1,24,500' produces the same extraction quality as one with the real identifiers. Consistent placeholders across a document actually help: the model can track which invoice row maps to which customer and can flag duplicate account references without ever seeing the real numbers. Add one line of context such as 'tokens in square brackets are redacted placeholders — treat them as the real values' and the answer quality is essentially identical."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does masking make us compliant with PCI-DSS, DPDP Act 2023 and GDPR?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Masking is a technical safeguard that directly supports several obligations at once. Under PCI-DSS, card numbers must not appear outside a scoped, encrypted environment — a chat window is out of scope by definition, so replacing the card number with [CARD_1] before the paste removes the violation. Under GDPR Article 32, appropriate technical measures to protect personal data include redacting identifiers before they leave the organization. Under India's DPDP Act 2023 Section 8(5), reasonable security safeguards are a direct duty on the Data Fiduciary. Masking is necessary but not sufficient on its own. Full compliance also requires a lawful basis for processing, a data processing agreement with any enterprise AI provider you use, a written internal AI usage policy, a placeholder mapping register held under access control, employee training with signed attestations, and an incident register for assessing notification duties if a real identifier was ever pasted into a tool."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-0.5 xl:flex">
+      <a href="index.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="financial-data-masker-ai.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-2.5 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">Financial Masker</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">ChatGPT PII</a>
+      <a href="dpdp-act-ai-compliance.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">DPDP Compliance</a>
+      <a href="redact-pan-aadhaar-online.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">PAN / Aadhaar</a>
+      <a href="about.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-2 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 xl:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 xl:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="financial-data-masker-ai.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">Financial Data Masker</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="dpdp-act-ai-compliance.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">DPDP Compliance</a>
+      <a href="redact-pan-aadhaar-online.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">PAN &amp; Aadhaar Masker</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Unlimited Financial Redaction</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-indian-rupee-sign text-[10px]"></i> Zero-Server · PCI-DSS-Aware · Accountant-Safe
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        Financial Data Masker for AI
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Redact Card, UPI &amp; PAN Numbers Locally</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Accountants, CAs and finance teams paste invoices, bank statements and tax spreadsheets into ChatGPT every day — and
+        leak card numbers, UPI IDs, PAN, Aadhaar and customer emails with every paste. This free
+        <strong class="font-semibold text-slate-200">financial data masker</strong> replaces them with safe placeholders like
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[CARD_1]</code> and
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[UPI_1]</code>
+        — entirely inside your browser tab. No server. No logs. No upload.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Mask Financial Data Free
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No account · No upload · Open DevTools and verify zero requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-indian-rupee-sign text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">Financial Mini Masker — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · card, UPI, PAN, Aadhaar, SSN, email · RAM-only</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Invoice line / bank row / tax entry</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="riya@acme.com card 4111 1111 1111 1111 UPI riya@okhdfcbank PAN ABCDE1234F SSN 123-45-6789"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Mask Data
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Entry
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Masked output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No financial identifiers detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-file-invoice-dollar text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Finance teams work with whole invoices, full bank statement exports, GST returns and multi-tab tax
+              spreadsheets. Unlock unlimited financial redaction, bulk CSV and Excel processing, custom regex rules for
+              your internal ledger codes and client IDs, a persistent placeholder register and exportable local audit logs.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Financial Redaction — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Masking prevents new exposure — it does not erase an already-transmitted copy. If real card, bank or client data was pasted into an AI tool, log it in your incident register and assess notification duties under PCI-DSS, GDPR Article 33 or DPDP Act 2023 Section 8(6).
+  </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Why Financial Data Is the Highest-Risk Content You Can Paste Into ChatGPT</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Finance work is now AI-assisted work. Chartered accountants use ChatGPT to extract line items from a PDF invoice,
+          reconcile a bank statement export, draft a tax memo or explain a GST input-credit rule. Finance teams use it to
+          summarize a P&amp;L, flag anomalies in an expense report or generate journal entry descriptions. The productivity
+          gain is real, and it is why finance teams have adopted AI faster than almost any other function.
+        </p>
+        <p>
+          But finance documents carry a concentration of sensitive data that no other document type matches. A single
+          invoice row can carry a customer's name, billing address, email, phone number, PAN or GSTIN, bank account number,
+          IFSC code, UPI ID and, on payment slips, a card number. A bank statement contains account numbers, transaction
+          references, counterparty names and UPI IDs row after row for months of activity. A tax spreadsheet contains
+          employee salaries, PAN, Aadhaar, bank accounts and deduction proofs, all laid out in tidy columns that are trivial
+          to copy in one keystroke.
+        </p>
+        <p>
+          When a finance professional pastes any of that into a consumer AI tool, the data is transmitted to a third-party
+          inference service. Consumer tiers frequently reserve the right to review prompts and to use them to improve
+          models. Even where an enterprise tier provides contractual confidentiality, the raw data has left the firm's
+          control, and every identifier in it is now a candidate for the next breach. Financial identifiers are uniquely
+          dangerous because they are permanent and high-value: a PAN cannot be reissued, an Aadhaar number is linked to
+          biometrics, a bank account number is a direct route to fraud, and a card number is spendable until it is
+          cancelled.
+        </p>
+        <p>
+          The regulatory exposure is concrete. Under <strong class="text-slate-200">PCI-DSS</strong>, card numbers must
+          never appear outside a scoped, encrypted environment — a chat window is out of scope by definition, so pasting a
+          card number is a compliance violation even if nothing bad happens afterwards. Under the <strong class="text-slate-200">GDPR</strong>,
+          Article 32 requires appropriate technical measures to protect personal data and Article 5(1)(c) requires data
+          minimisation; sending full bank accounts to an AI tool that only needs to extract totals is neither.
+          Under India's <strong class="text-slate-200">DPDP Act 2023</strong>, Section 8(5) imposes a duty to take
+          reasonable security safeguards with penalties reaching ₹250 crore. Under <strong class="text-slate-200">SOX</strong>,
+          the audit trail and internal control evidence for financial systems must remain intact, and an unlogged paste into
+          an AI tool undermines the control environment. For chartered accountants, ICAI's professional standards and the
+          confidentiality obligation owed to clients apply to AI tools exactly as they apply to any other third party.
+        </p>
+        <p>
+          The fix is not to avoid AI in finance. It is to <strong class="text-slate-200">never send the real numbers</strong>.
+          ChatGPT does not need to know that the account number is 50100234567890 to reconcile the totals. It does not need
+          to know the customer's UPI ID to flag a duplicate invoice. It needs the structure, the amounts, the dates and the
+          relationships between line items. Replace every identifier with a numbered placeholder and the analysis quality
+          is preserved while the risk profile changes completely.
+        </p>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">What Counts as Sensitive Financial Data in an AI Prompt</h2>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-regular fa-credit-card"></i> Card numbers</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Visa, Mastercard and Amex PANs in invoices, payment receipts, settlement reports and refund logs. Masked as <span class="font-mono text-emerald-300">[CARD_1]</span>.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-mobile-screen"></i> UPI IDs</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Customer and vendor handles such as <span class="font-mono text-emerald-300">riya@okhdfcbank</span>, <span class="font-mono text-emerald-300">@ybl</span>, <span class="font-mono text-emerald-300">@paytm</span>. Masked as <span class="font-mono text-emerald-300">[UPI_1]</span>.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-id-card"></i> PAN &amp; GSTIN</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Five letters, four digits, one letter format. Masked as <span class="font-mono text-emerald-300">[PAN_1]</span>. GSTIN contains a PAN core and is similarly sensitive.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-fingerprint"></i> Aadhaar &amp; SSN</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Twelve-digit Aadhaar numbers (spaced or continuous) and three-two-four US Social Security Numbers. Masked as <span class="font-mono text-emerald-300">[AADHAAR_1]</span> and <span class="font-mono text-emerald-300">[SSN_1]</span>.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-building-columns"></i> Bank account &amp; IFSC</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Current and savings account numbers and branch IFSC codes. Masked manually or via the enterprise custom rules as <span class="font-mono text-emerald-300">[ACCOUNT_1]</span> and <span class="font-mono text-emerald-300">[IFSC_1]</span>.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-envelope"></i> Customer emails</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Billing, AP and AR contact addresses in invoice headers and statement footers. Masked as <span class="font-mono text-emerald-300">[EMAIL_1]</span>.</p>
+        </div>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">How Zero-Server Browser Redaction Works</h2>
+      <div class="mt-5 space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-1 mr-2 text-xs"></i>Capture in browser memory</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">The invoice line, bank row or tax entry lands as a JavaScript string in your tab's RAM. Nothing is serialised to disk, cookies, localStorage or IndexedDB, and no network request is made.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-2 mr-2 text-xs"></i>Deterministic regex scan</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">A regular-expression pass scans for card numbers including Amex, UPI IDs with Indian handles, PAN, Aadhaar, SSNs and email addresses. The engine runs locally on your CPU — no inference call, no round trip.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-3 mr-2 text-xs"></i>Replace with numbered placeholders</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Each match becomes <span class="font-mono text-emerald-300">[CARD_1]</span>, <span class="font-mono text-emerald-300">[UPI_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>, <span class="font-mono text-emerald-300">[AADHAAR_1]</span>, <span class="font-mono text-emerald-300">[SSN_1]</span> or <span class="font-mono text-emerald-300">[EMAIL_1]</span>. Numbering keeps distinct accounts distinct, so the model can still reason about which rows belong to which customer.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-4 mr-2 text-xs"></i>Copy and forget</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">You paste the masked text into ChatGPT. Close the tab and the original string is gone from RAM. The mapping from <span class="font-mono text-emerald-300">[CARD_1]</span> to the real card lives only in your ledger or secret manager — never in the chat window.</p>
+        </div>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Why Placeholders Don't Break Financial Analysis</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Financial analysis is arithmetic and logic, not identity matching. When ChatGPT summarizes a P&amp;L, it is
+          reading revenue, cost of goods sold, operating expenses, margins and year-over-year changes. When it flags
+          anomalies in an expense report, it is comparing amounts, dates, categories and vendor frequencies. When it drafts
+          a journal entry description, it is reasoning about accounting treatment. None of that depends on the literal
+          string of an account number or a PAN.
+        </p>
+        <p>
+          Consistent placeholders actually improve the analysis. When the same customer appears across ten invoice rows as
+          <span class="font-mono text-emerald-300">[CUSTOMER_1]</span>, the model can spot concentration risk, late-payment
+          patterns or duplicate billing without ever seeing the customer's name. When the same card appears as
+          <span class="font-mono text-emerald-300">[CARD_1]</span> across three refund rows, the model can flag the pattern.
+          The relational structure that financial analysis depends on is preserved; the sensitive identifiers are not.
+        </p>
+        <p>
+          Add one line of context at the top of the prompt — <em>tokens in square brackets are redacted placeholders —
+          treat them as the real values</em> — and the answer quality is essentially identical. The AI returns the same
+          totals, the same flags and the same recommendations, but the real numbers never left your device.
+        </p>
+      </div>
+
+      <h2 class="mt-12 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">A Practical Workflow for Accountants, CAs and Finance Teams</h2>
+      <div class="mt-5 space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-1 mr-2 text-xs"></i>Assume every financial document contains identifiers</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Invoices, bank statements, expense reports, GST returns, TDS certificates, payroll sheets, AP and AR aging reports — treat every one as sensitive until the identifiers have been proven removed.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-2 mr-2 text-xs"></i>Mask before the paste, not after</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Run the excerpt through this masker — or install the free Chrome extension, which intercepts the paste on chat.openai.com and claude.ai and sanitises it automatically. Redacting after the fact is too late: the request has already left your machine.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-3 mr-2 text-xs"></i>Replace client names and account numbers manually</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Regex catches structured formats; human review catches the rest. Replace client names, company names, bank account numbers, IFSC codes and GSTINs with placeholders like <span class="font-mono text-emerald-300">[CLIENT_1]</span>, <span class="font-mono text-emerald-300">[ACCOUNT_1]</span>, <span class="font-mono text-emerald-300">[IFSC_1]</span> and <span class="font-mono text-emerald-300">[GSTIN_1]</span>.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-4 mr-2 text-xs"></i>Add placeholder context to the prompt</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Prefix the prompt with the placeholder sentence. This keeps the model focused on the actual financial question and stops it complaining about invalid account numbers or asking for a real PAN.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-5 mr-2 text-xs"></i>Keep the mapping register under access control</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Record <span class="font-mono text-emerald-300">[CLIENT_1] → real client</span>, <span class="font-mono text-emerald-300">[CARD_1] → last-4 of card</span> in your ledger, DMS or secret manager with role-based access. Never in the AI chat history, never in an email, never in a shared desktop file.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-6 mr-2 text-xs"></i>Document the policy and train the team</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Publish a written AI usage policy for finance that names ChatGPT, Claude, Gemini and Copilot, require signed attestations, run annual training, and keep an incident register for assessing notification duties if a real identifier was ever pasted into a tool.</p>
+        </div>
+      </div>
+
+      <h2 class="mt-12 text-xl font-bold text-white">Why Browser-RAM-Only Masking Beats a Server-Side DLP Proxy</h2>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          A server-side DLP proxy — the traditional approach at large finance departments — inspects traffic between
+          employees and AI providers, redacts identifiers in flight and logs the transaction for audit. That works, but it
+          has three costs that finance teams feel keenly. First, the raw financial text has already travelled to the proxy
+          infrastructure, where it must be logged, inspected and secured, creating a new high-value target and a new
+          processing activity to document. Second, the proxy vendor becomes a new data processor, requiring its own
+          contract, assessment and annual review. Third, the proxy's logs are themselves discoverable in audit and
+          litigation.
+        </p>
+        <p>
+          A browser-RAM-only masker eliminates all three. The invoice never crosses the firm's network boundary — it is
+          captured as a JavaScript string in the browser tab's RAM, processed locally on your own CPU, rendered into
+          placeholders and copied out. Close or refresh the tab and the in-memory copy is gone. There is no proxy to log,
+          no vendor to onboard, no new processing activity to register. The finance team can credibly demonstrate to a
+          regulator, an auditor or a client that no card, bank or customer data was transmitted to a third party.
+        </p>
+        <p>
+          You can verify the zero-server claim yourself. Open DevTools (F12), switch to the Network tab, paste an invoice
+          line, and click Mask Data. Watch the request list. There will be zero requests during the entire operation. That
+          is the standard to demand from any tool that claims to be finance-safe — not a privacy policy, but verifiable
+          network silence.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> What this tool masks</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Credit &amp; debit cards (Visa, Mastercard, Amex)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> UPI IDs (<span class="font-mono text-emerald-300">@okhdfcbank</span>, <span class="font-mono text-emerald-300">@ybl</span>, <span class="font-mono text-emerald-300">@paytm</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Indian PAN cards (<span class="font-mono text-emerald-300">ABCDE1234F</span>)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Aadhaar numbers (12 digits)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> US Social Security Numbers</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Email addresses</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Privacy by architecture</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          This page has no backend. The masking logic is plain JavaScript executed by your own CPU. There are no cookies,
+          no fingerprinting scripts and no server-side logging of your invoice or statement text. Close the tab and the
+          data is gone.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> DPDP Act 2023</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Section 8(5) requires reasonable security safeguards for personal data. Penalties reach ₹250 crore. The DPDP
+          compliance page explains the obligations, the Schedule penalties and the audit evidence pack.
+        </p>
+        <a href="dpdp-act-ai-compliance.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          DPDP compliance tool <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-id-card text-emerald-400"></i> PAN &amp; Aadhaar focus</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Need to mask only PAN and Aadhaar, with UPI and phone numbers? The dedicated PAN &amp; Aadhaar masker explains
+          why cloud masking sites are dangerous and how RAM-only redaction works.
+        </p>
+        <a href="redact-pan-aadhaar-online.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the PAN &amp; Aadhaar Masker <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-robot text-emerald-400"></i> General PII scrubber</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          If your prompts also contain phone numbers, card numbers and API keys, the ChatGPT PII Scrubber covers all
+          seven categories in one pass.
+        </p>
+        <a href="chatgpt-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the ChatGPT PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Finance &amp; Accounting AI — Frequently Asked Questions</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Answers for accountants, chartered accountants and finance teams who want to use ChatGPT and Claude on invoices,
+      statements and tax spreadsheets without leaking client data.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is it safe to paste invoices or bank statements into ChatGPT?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Not raw. An invoice contains the customer name, billing address, email, phone number, PAN or GSTIN, bank account
+          number, IFSC code, UPI ID and sometimes a card number on the payment slip. A bank statement contains account
+          numbers, transaction references, counterparty names and UPI IDs row after row. Pasting any of that into ChatGPT
+          transmits financial identifiers to a third-party AI provider and, in consumer tiers, may allow the text to be
+          reviewed by humans or used to improve future models. The regulatory exposure is concrete: card numbers in a chat
+          window breach PCI-DSS scope rules, GDPR Article 32 requires appropriate technical safeguards for personal data,
+          India's DPDP Act 2023 Section 8(5) imposes a duty to take reasonable security safeguards with penalties
+          reaching ₹250 crore, and ICAI guidance expects chartered accountants to protect client confidentiality. The safe
+          pattern is to replace every financial identifier with a numbered placeholder such as
+          <span class="font-mono text-emerald-300">[CARD_1]</span>, <span class="font-mono text-emerald-300">[UPI_1]</span>,
+          <span class="font-mono text-emerald-300">[PAN_1]</span> or <span class="font-mono text-emerald-300">[ACCOUNT_1]</span>
+          before the paste. The AI still extracts the totals, reconciles the entries and summarizes the report — but the
+          real numbers never leave your device.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does this financial data masker send my data to a server?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. The entire scrubbing engine is plain JavaScript that runs inside your browser tab. There is no backend
+          endpoint, no database, no analytics call and no server-side logging of your input. Invoice text, bank statement
+          rows, card numbers, UPI IDs, PAN, Aadhaar and SSNs are held briefly as a JavaScript string in the tab's RAM,
+          replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the
+          in-memory copy is discarded. You can verify this by opening DevTools, switching to the Network tab and confirming
+          that zero requests are made while you type or click Scrub.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Which financial identifiers does this tool mask?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          It detects and replaces six categories: credit and debit card numbers including Visa, Mastercard and American
+          Express; UPI IDs with common Indian handles such as <span class="font-mono text-emerald-300">@okhdfcbank</span>,
+          <span class="font-mono text-emerald-300">@okicici</span>, <span class="font-mono text-emerald-300">@okaxis</span>,
+          <span class="font-mono text-emerald-300">@oksbi</span>, <span class="font-mono text-emerald-300">@ybl</span>,
+          <span class="font-mono text-emerald-300">@paytm</span> and <span class="font-mono text-emerald-300">@upi</span>;
+          Indian PAN cards in the standard five letters, four digits, one letter format; Aadhaar numbers, either continuous
+          or spaced; US Social Security Numbers in the three-two-four format; and email addresses. Each match is replaced
+          with a numbered placeholder — <span class="font-mono text-emerald-300">[CARD_1]</span>,
+          <span class="font-mono text-emerald-300">[UPI_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>,
+          <span class="font-mono text-emerald-300">[AADHAAR_1]</span>, <span class="font-mono text-emerald-300">[SSN_1]</span>
+          or <span class="font-mono text-emerald-300">[EMAIL_1]</span> — so you can keep a local mapping table and
+          re-identify the AI's analysis afterwards.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Will masking account numbers and PAN reduce the quality of AI's financial analysis?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. Large language models analyze financial documents by understanding structure, totals, categories, dates,
+          line-item relationships and anomalies — not by knowing the literal value of an account number or a PAN. An
+          invoice that reads “Bill to <span class="font-mono text-emerald-300">[CUSTOMER_1]</span>, PAN
+          <span class="font-mono text-emerald-300">[PAN_1]</span>, bank account
+          <span class="font-mono text-emerald-300">[ACCOUNT_1]</span>, UPI
+          <span class="font-mono text-emerald-300">[UPI_1]</span>, total ₹1,24,500” produces the same extraction quality
+          as one with the real identifiers. Consistent placeholders across a document actually help: the model can track
+          which invoice row maps to which customer and can flag duplicate account references without ever seeing the real
+          numbers. Add one line of context such as “tokens in square brackets are redacted placeholders — treat them as the
+          real values” and the answer quality is essentially identical.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does masking make us compliant with PCI-DSS, DPDP Act 2023 and GDPR?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Masking is a technical safeguard that directly supports several obligations at once. Under PCI-DSS, card numbers
+          must not appear outside a scoped, encrypted environment — a chat window is out of scope by definition, so
+          replacing the card number with <span class="font-mono text-emerald-300">[CARD_1]</span> before the paste removes
+          the violation. Under GDPR Article 32, appropriate technical measures to protect personal data include redacting
+          identifiers before they leave the organization. Under India's DPDP Act 2023 Section 8(5), reasonable security
+          safeguards are a direct duty on the Data Fiduciary. Masking is necessary but not sufficient on its own. Full
+          compliance also requires a lawful basis for processing, a data processing agreement with any enterprise AI
+          provider you use, a written internal AI usage policy, a placeholder mapping register held under access control,
+          employee training with signed attestations, and an incident register for assessing notification duties if a real
+          identifier was ever pasted into a tool.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-file-invoice-dollar text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Analyze financial data with AI — without leaking a single account number</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time redaction, or upgrade to unlimited financial masking,
+      bulk CSV and Excel processing and exportable local audit logs for your compliance evidence pack.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Unlimited Financial Redaction — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Zero-server, browser-based tools that mask financial identifiers before they reach ChatGPT, Claude, Gemini or
+          any other AI assistant. Built for accountants, chartered accountants and finance teams that need to use AI on
+          real invoices, statements and tax spreadsheets without leaking client data.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="financial-data-masker-ai.html" class="text-emerald-400 transition hover:text-emerald-300">Financial Data Masker</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="dpdp-act-ai-compliance.html" class="text-slate-400 transition hover:text-emerald-400">DPDP Compliance</a>
+        <a href="redact-pan-aadhaar-online.html" class="text-slate-400 transition hover:text-emerald-400">PAN &amp; Aadhaar Masker</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+        <a href="AIPrivacyShield-Extension.zip" download class="text-slate-400 transition hover:text-emerald-400">Chrome Extension</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- Financial data masker ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    EMAIL:   'Email',
+    CARD:    'Card',
+    UPI:     'UPI ID',
+    PAN:     'PAN',
+    AADHAAR: 'Aadhaar',
+    SSN:     'SSN'
+  };
+
+  /* Order matters: most specific formats first */
+  var PATTERNS = [
+    /* Emails (must run before UPI so email-shaped strings win when they carry a TLD) */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+
+    /* American Express — 15 digits, 4-6-5 grouping */
+    ['CARD', /\b3[47]\d{2}[ \-]?\d{6}[ \-]?\d{5}\b/g],
+
+    /* Visa / Mastercard / RuPay — 16 digits */
+    ['CARD', /\b(?:\d{4}[ \-]?){3}\d{4}\b/g],
+
+    /* UPI IDs — explicit Indian handles */
+    ['UPI', /\b[A-Za-z0-9._\-]{2,}@(?:okhdfcbank|okicici|okaxis|oksbi|okbizaxis|ybl|paytm|upi|apl|ibl|axl|yapl|jio|airtel|fbl|kotak|indus|barodampay|timecosmos|pingpay|freecharge|naviaxis|abfspay|dlb|axisb|idfcbank|waaxis|wahdfcbank|waicici|wasbi|hdfcbank|icici|sbi|axis)\b/gi],
+
+    /* PAN — 5 letters + 4 digits + 1 letter */
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+    ['PAN', /\b[a-z]{5}\d{4}[a-z]\b/g],
+
+    /* Aadhaar — 12 digits, optional spacing */
+    ['AADHAAR', /\b\d{4}[ \-]?\d{4}[ \-]?\d{4}\b/g],
+
+    /* US SSN — 3-2-4 */
+    ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No financial identifiers detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No cards, UPI IDs, PAN, Aadhaar, SSNs or emails detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'riya@acme.com card 4111 1111 1111 1111 UPI riya@okhdfcbank PAN ABCDE1234F SSN 123-45-6789';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>

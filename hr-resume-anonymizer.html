@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free HR Resume Anonymizer — Mask Candidate PII Before Using AI</title>
+<meta name="description" content="Free HR Resume Anonymizer for recruiters and hiring managers. Mask candidate emails, phone numbers, addresses, SSNs, PAN, Aadhaar and LinkedIn URLs before pasting resumes into ChatGPT. 100% client-side — nothing leaves your browser.">
+<meta name="keywords" content="anonymize resumes before ChatGPT, blind resume screening AI PII remover, resume anonymizer for recruiters, mask candidate data AI, HR AI privacy tool, blind hiring AI, candidate PII scrubber, GDPR resume redaction">
+<meta name="author" content="AI Privacy Shield">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://aiprivacyshield.netlify.app/hr-resume-anonymizer.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aiprivacyshield.netlify.app/hr-resume-anonymizer.html">
+<meta property="og:title" content="Free HR Resume Anonymizer — Mask Candidate PII Before Using AI">
+<meta property="og:description" content="Mask candidate emails, phones, addresses, SSNs, PAN and Aadhaar before pasting resumes into ChatGPT. Runs 100% in your browser.">
+<meta property="og:site_name" content="AI Privacy Shield">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free HR Resume Anonymizer — Mask Candidate PII Before Using AI">
+<meta name="twitter:description" content="Mask candidate emails, phones, addresses, SSNs, PAN and Aadhaar before pasting resumes into ChatGPT. Runs 100% in your browser.">
+<meta name="theme-color" content="#020617">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        slate: { 950: '#020617', 925: '#040b1a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { background-color: #020617; }
+  .glow {
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(16,185,129,.16), transparent 70%),
+      radial-gradient(40rem 20rem at 85% 10%, rgba(5,150,105,.12), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .no-scrollbar::-webkit-scrollbar { height: 6px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+  textarea::placeholder { color: #64748b; }
+</style>
+
+<!-- FAQPage JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it safe to paste candidate resumes into ChatGPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not raw. A resume contains a dense package of personal data: full name, email address, phone number, home address, LinkedIn URL, employer history, education dates and often a government identifier such as an SSN, PAN or Aadhaar number. Pasting that into ChatGPT transmits all of it to a third-party AI provider and, in consumer tiers, may allow it to be reviewed by humans or used to improve future models. Under GDPR, a resume is personal data and processing it requires a lawful basis and a data processing agreement with the AI vendor. Under India's DPDP Act 2023, the recruiter or employer is a Data Fiduciary with a Section 8(5) duty to take reasonable security safeguards. The safe pattern is to replace every identifier with a numbered placeholder like [EMAIL_1], [PHONE_1] or [NAME_1] before the paste. The AI still scores the candidate's skills, experience and fit — but the actual identity never leaves your device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this HR resume anonymizer send candidate data to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The entire scrubbing engine is plain JavaScript that runs inside your browser tab. There is no backend endpoint, no database, no analytics call and no server-side logging of your input. Resume text, candidate emails, phone numbers, home addresses, PAN, Aadhaar and SSNs are held briefly as a JavaScript string in the tab's RAM, replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the in-memory copy is discarded. You can verify this by opening DevTools, switching to the Network tab and confirming that zero requests are made while you type or click Scrub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which candidate identifiers does the resume anonymizer mask?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It detects and replaces candidate email addresses, phone numbers in international, US and Indian formats, US Social Security Numbers, Indian PAN cards, Aadhaar numbers, LinkedIn and other profile URLs, and street addresses (house number, street name, city, state, ZIP or PIN code). Each match is replaced with a numbered placeholder — [EMAIL_1], [PHONE_1], [SSN_1], [PAN_1], [AADHAAR_1], [URL_1], [ADDRESS_1] — so you can keep a local mapping table and re-identify the candidate after the AI's evaluation. Candidate names should also be replaced manually with [NAME_1] before the paste, because regex cannot reliably catch free-text names."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will anonymizing resumes hurt the quality of ChatGPT's candidate screening?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No — and in blind-hiring workflows it actually improves it. Large language models evaluate skills, experience, seniority, tenure and fit by reading the substance of a resume, not by knowing the candidate's name or email. A resume that reads 'Senior Backend Engineer at [COMPANY_1], 7 years experience with Python, Go and Kubernetes, led a team of 5 engineers, reduced p99 latency by 40%' produces the same scoring as one carrying the candidate's name and contact details. Consistent placeholders even help: the model can reason about whether tenure at [COMPANY_1] overlaps with the dates on the education section without ever knowing which company it is. Add one line of context such as 'tokens in square brackets are redacted placeholders — treat them as the real values' and the answer quality is essentially identical."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does masking candidate PII make my hiring process GDPR and DPDP compliant?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Masking is a technical safeguard that directly supports several obligations at once: GDPR Article 32 (appropriate technical measures to protect personal data), GDPR Article 5(1)(c) (data minimisation — only send what the AI actually needs), DPDP Act 2023 Section 8(5) (reasonable security safeguards to prevent a personal data breach), and the anti-discrimination duties under employment law that blind hiring is designed to support. It is necessary but not sufficient on its own. Full compliance also requires a lawful basis for processing, a candidate privacy notice, a data retention schedule that deletes rejected resumes within a defined period, a written internal AI usage policy, and a data processing agreement with any enterprise AI provider you use. The enterprise plan adds bulk resume scrubbing, custom regex rules for your ATS fields, and exportable local audit logs to support this evidence pack."
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40 transition group-hover:bg-emerald-500/25">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </span>
+      <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+    </a>
+
+    <div class="hidden items-center gap-0.5 xl:flex">
+      <a href="index.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="hr-resume-anonymizer.html" aria-current="page" class="rounded-lg bg-emerald-500/10 px-2.5 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/30">HR Resume Anonymizer</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">ChatGPT PII</a>
+      <a href="legal-document-redactor.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Legal Redactor</a>
+      <a href="hipaa-ai-scrubber.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">HIPAA PHI</a>
+      <a href="about.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="ml-2 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+        <i class="fa-solid fa-bolt text-xs"></i> Upgrade
+      </a>
+    </div>
+
+    <button id="mobileMenuBtn" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 ring-1 ring-slate-700 xl:hidden" aria-label="Toggle navigation menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </nav>
+
+  <div id="mobileMenu" class="hidden border-t border-slate-800/80 bg-slate-950 px-4 py-3 xl:hidden">
+    <div class="flex flex-col gap-1">
+      <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Home</a>
+      <a href="hr-resume-anonymizer.html" class="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300">HR Resume Anonymizer</a>
+      <a href="chatgpt-pii-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">ChatGPT PII Scrubber</a>
+      <a href="legal-document-redactor.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Legal Document Redactor</a>
+      <a href="hipaa-ai-scrubber.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">HIPAA PHI Scrubber</a>
+      <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">About</a>
+      <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Privacy</a>
+      <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white">Contact</a>
+      <a href="index.html" class="mt-2 rounded-lg bg-emerald-500 px-4 py-2 text-center text-sm font-bold text-slate-950">Unlock Bulk Resume Scrubbing</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden glow">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <i class="fa-solid fa-user-tie text-[10px]"></i> Zero-Server · Blind Hiring · ATS-Safe
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        Free HR Resume Anonymizer
+        <span class="block bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Mask Candidate PII Before Using AI</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+        Recruiters paste candidate resumes into ChatGPT every day — and leak emails, phone numbers, home addresses, SSNs,
+        PAN and Aadhaar numbers with every paste. This free <strong class="font-semibold text-slate-200">resume anonymizer</strong>
+        replaces them with safe placeholders like
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[EMAIL_1]</code> and
+        <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-emerald-300">[PHONE_1]</code>
+        — entirely inside your browser tab. No server. No logs. No ATS integration required.
+      </p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#scrubber" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Anonymize Resume Free
+        </a>
+        <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+          <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+        </a>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> No account · No upload · Open DevTools and verify zero requests
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRUBBER TOOL ================= -->
+<section id="scrubber" class="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-6 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-2xl shadow-black/50 backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+          <i class="fa-solid fa-user-tie text-sm text-emerald-400"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-white">Resume Mini Anonymizer — Free Tier</h2>
+          <p class="text-[11px] text-slate-500">100 characters per run · candidate identifiers · zero servers</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live
+      </span>
+    </div>
+
+    <div class="grid gap-5 p-5 lg:grid-cols-2">
+      <!-- Input -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <label for="scrubInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Resume header / candidate block</label>
+          <span id="charCounter" class="font-mono text-[11px] text-slate-500">0 / 100</span>
+        </div>
+        <textarea id="scrubInput" maxlength="100" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"
+          class="w-full resize-none rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20"
+          placeholder="Email riya@example.com, phone +91 98765 43210, 42 MG Road Pune 411001, SSN 123-45-6789, PAN ABCDE1234F"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="scrubBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-shield-halved"></i> Scrub Now
+          </button>
+          <button id="copyBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i> Copy Safe Resume
+          </button>
+          <button id="exampleBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-solid fa-lightbulb"></i> Load Example
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Anonymized output</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+            <i class="fa-solid fa-lock text-[10px]"></i> Never leaves this device
+          </span>
+        </div>
+        <div id="scrubOutput" aria-live="polite"
+          class="min-h-[9.75rem] w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950/80 p-3.5 font-mono text-sm text-emerald-200 no-scrollbar"></div>
+        <div id="scrubStats" aria-live="polite" class="mt-3 flex flex-wrap gap-2 text-[11px]">
+          <span class="text-sm text-slate-500">No candidate identifiers detected yet — start typing or load the example.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade strip -->
+    <div class="border-t border-slate-800 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/60 px-5 py-5">
+      <div class="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-users text-emerald-400"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-white">Free tier caps at 100 characters per run.</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400">
+              Recruiters process hundreds of resumes per role. Unlock bulk resume scrubbing, whole-CV anonymization,
+              custom regex rules for your ATS fields, a persistent candidate-to-placeholder register and exportable local
+              audit logs for your GDPR and DPDP compliance evidence pack.
+            </p>
+          </div>
+        </div>
+        <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+          <a href="index.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <i class="fa-solid fa-unlock-keyhole"></i> Unlock Bulk Resume Scrubbing — $9 Day Pass or $199/mo Enterprise
+          </a>
+          <a href="AIPrivacyShield-Extension.zip" download class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800">
+            <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>
+    Masking prevents new exposure — it does not erase an already-transmitted copy. If a real resume with PII was pasted into an AI tool, log it in your incident register and assess notification duties under GDPR Article 33 or DPDP Act 2023 Section 8(6).
+  </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Blind Hiring with AI: Why Resume Anonymization Is the New Baseline</h2>
+      <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Blind hiring — also called anonymous resume screening — has been a standard practice in orchestras, academia and
+          large tech firms for decades. The logic is simple: humans carry biases that are invisible to them but visible in
+          hiring outcomes. Names that sound foreign, addresses in certain ZIP codes, universities that signal class or
+          gender, gaps in a career that reveal maternity leave or illness — all of it distorts evaluation. Blind hiring
+          removes the identifying layer so that the reviewer, human or AI, evaluates the work.
+        </p>
+        <p>
+          AI-assisted hiring has made this practice both easier and more urgent. Large language models like ChatGPT are
+          now widely used by recruiters to summarize candidate resumes, score fit against a job description, extract skill
+          matrices, draft screening call notes and generate interview questions. This is genuinely useful work. It is also
+          a <strong class="text-slate-200">new data processing activity</strong> with serious consequences. A resume
+          contains a dense package of personal data: full name, email address, phone number, home address, LinkedIn URL,
+          employer history, education dates, sometimes a government identifier such as an SSN, PAN or Aadhaar number, and
+          sometimes sensitive information like health disclosures, disability status or photograph.
+        </p>
+        <p>
+          When a recruiter pastes a raw resume into ChatGPT, all of that information is transmitted to a third-party AI
+          provider. Under the EU GDPR, that is processing of personal data without a documented lawful basis, without a
+          data processing agreement, and without the data minimisation required by Article 5(1)(c) — you sent far more
+          data than the AI actually needed to score the candidate. Under India's Digital Personal Data Protection Act,
+          2023, the employer is a Data Fiduciary with a non-delegable duty under Section 8(5) to take reasonable security
+          safeguards and a notification duty under Section 8(6) if a personal data breach occurs. Under US state privacy
+          laws — CCPA/CPRA in California, Colorado, Connecticut and others — candidate data carries access, deletion and
+          purpose-limitation rights that are difficult to honour once the data has left your ATS.
+        </p>
+        <p>
+          The fix is not to ban AI from recruiting. It is to <strong class="text-slate-200">never send the real
+          identifiers</strong>. A resume that reads <em>"Senior Backend Engineer at [COMPANY_1], 7 years experience with
+          Python and Kubernetes, led a team of 5 engineers, reduced p99 latency by 40%"</em> produces the same scoring
+          as one that also carries the candidate's email, phone and home address. The AI never needed the email to know
+          the candidate is a good fit. Masking the identifying layer before the paste is the cheapest, most robust way
+          to make AI-assisted hiring defensible.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">The Dual Win: Fairer Outcomes and Defensible Privacy</h3>
+      <div class="mt-5 grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-scale-balanced"></i> Bias reduction</p>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Removing names, addresses, universities and dates from the model's input reduces the risk that it silently
+            prefers candidates from certain schools, companies, states or demographics. The AI evaluates the work, not
+            the person. Outcome quality is preserved; fairness improves.
+          </p>
+        </div>
+        <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+          <p class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-lock"></i> Privacy protection</p>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Masking removes personal data before it crosses the boundary to the AI provider, which reduces the scope of
+            any GDPR, DPDP or CCPA data processing obligation, shrinks the incident notification surface, and keeps
+            candidate PII inside your ATS where it belongs.
+          </p>
+        </div>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">What a Resume Contains — And Which Identifiers Leak</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          Most resumes follow a template: name at top, contact block, professional summary, work history with dates, education
+          with dates, skills, sometimes certifications, languages and references. Each section carries a different leak
+          risk. The contact block is the obvious one — email, phone, street address, LinkedIn URL, personal website. The
+          work history leaks employer names, team sizes and reporting lines. The education section leaks institutions,
+          graduation years and sometimes GPA. The skills section is the lowest-risk component, which is precisely why the
+          AI doesn't need the rest.
+        </p>
+        <p>
+          The most dangerous items are the identifiers that appear under the surface: an SSN or PAN pasted into a
+          "personal details" line on an Indian CV, an Aadhaar number in a "documents verified" footer, a photograph on a
+          European CV, a date of birth, a passport number, a driver's license number, a personal tax ID. These are
+          high-sensitivity identifiers under DPDP, GDPR and most US state privacy laws, and they have no business being
+          in an AI prompt under any circumstance.
+        </p>
+        <p>
+          The scrubber on this page detects the structured identifiers that are easiest to leak — emails, phones, SSNs,
+          PAN, Aadhaar, LinkedIn and other URLs, and street addresses including ZIP and PIN codes. Names and free-text
+          identifiers still need a manual pass. That is why the workflow below combines automated redaction with a
+          human review step.
+        </p>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">A Practical Blind Hiring Workflow</h3>
+      <div class="mt-5 space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-1 mr-2 text-xs"></i>Assume every resume contains PII</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Every resume has a contact block; most have a name; many have a photo, address or government ID. Treat every candidate submission as sensitive until proven otherwise, and treat every paste into an AI tool as a disclosure to a third party.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-2 mr-2 text-xs"></i>Scrub structured identifiers first</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Paste the contact block or the whole CV header into this scrubber. Emails become [EMAIL_1], phones become [PHONE_1], addresses become [ADDRESS_1], SSNs become [SSN_1], PAN and Aadhaar become [PAN_1] and [AADHAAR_1], LinkedIn URLs become [URL_1]. The AI's view of the resume changes not at all; the leak surface shrinks dramatically.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-3 mr-2 text-xs"></i>Manually replace names and free-text identifiers</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Regex cannot reliably catch names, employer names, university names, cities without ZIP codes, or narrative descriptions that could re-identify the candidate. After automated scrubbing, do a manual pass and replace those with [NAME_1], [COMPANY_1], [UNIVERSITY_1], [CITY_1]. The result is a fully anonymized resume.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-4 mr-2 text-xs"></i>Add placeholder context to the prompt</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Prefix the prompt with "tokens in square brackets are redacted placeholders — treat them as the real values". This keeps the model focused on the actual evaluation and stops it complaining about missing contact details. The AI will still score skills, experience, seniority and fit exactly as it would with the real values.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-5 mr-2 text-xs"></i>Keep the mapping register under access control</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Record [EMAIL_1] → candidate's real email, [PHONE_1] → real phone, etc. in your ATS or a role-based access-controlled register. The mapping is what lets you identify who scored highest and reach out to them afterwards. It must never appear in the AI chat history, an email, or a shared desktop folder.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <p class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-6 mr-2 text-xs"></i>Document the policy and train the team</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">Publish a written AI usage policy for recruiting that names ChatGPT, Claude, Gemini, Copilot and any ATS-embedded AI. Include a data retention schedule for rejected candidates, a candidate privacy notice, and annual training for recruiters with signed attestations. Under DPDP Section 8(5), reasonable safeguards include organisational measures, not just technical ones.</p>
+        </div>
+      </div>
+
+      <h3 class="mt-10 text-xl font-bold text-white">Why Browser-RAM-Only Redaction Beats a Server-Side Screening Tool</h3>
+      <div class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-400">
+        <p>
+          A server-side resume anonymizer — the traditional approach at large talent teams — sends the CV to a vendor's
+          API, where it is masked and returned. That works, but it creates three problems. First, the raw resume has
+          already travelled to the vendor, where it must be logged, inspected, stored and secured — a new high-value
+          target and a new processing activity to document. Second, the vendor becomes a Business Associate or data
+          processor, requiring a data processing agreement, a security assessment, and an annual review cycle. Third, the
+          vendor's logs are themselves discoverable in employment litigation and are subject to candidate data subject
+          access requests.
+        </p>
+        <p>
+          A browser-RAM-only anonymizer eliminates all three. The resume never crosses the recruiter's network boundary.
+          It is captured as a JavaScript string in the browser tab's RAM, processed locally on the recruiter's own CPU,
+          rendered into placeholders and copied out. Close or refresh the tab and the in-memory copy is gone. There is no
+          vendor to onboard, no processing activity to register, no log to secure. The recruiter can credibly demonstrate
+          to a regulator, a candidate exercising a data subject access request, or a court that the raw resume was never
+          transmitted to a third party.
+        </p>
+        <p>
+          You can verify the zero-server claim yourself. Open DevTools (F12), switch to the Network tab, paste a resume,
+          and click Scrub. Watch the request list. There will be zero requests during the entire operation. That is the
+          standard to demand from any tool that claims to be candidate-safe — not a privacy policy, but verifiable
+          network silence.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-300"><i class="fa-solid fa-circle-check"></i> What this tool masks</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Candidate email addresses</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Phone numbers (US, India, international)</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Street addresses &amp; ZIP / PIN codes</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> US SSNs</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> Indian PAN &amp; Aadhaar</li>
+          <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-[10px] text-emerald-400"></i> LinkedIn &amp; portfolio URLs</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Privacy by architecture</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          This page has no backend. The masking logic is plain JavaScript executed by your own CPU. There are no cookies,
+          no fingerprinting scripts and no server-side logging of your resume text. Close the tab and the data is gone.
+        </p>
+        <a href="privacy.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Read the privacy policy <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-robot text-emerald-400"></i> General PII scrubber</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Need to mask card numbers, SSNs and API keys alongside emails and phones? The ChatGPT PII Scrubber covers all
+          seven categories in one pass.
+        </p>
+        <a href="chatgpt-pii-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the ChatGPT PII Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-gavel text-emerald-400"></i> Legal contracts too?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          HR teams also handle NDAs, offer letters and settlement agreements. The Legal Document Redactor masks parties,
+          bank accounts, IFSC, IBAN and routing numbers before pasting into AI.
+        </p>
+        <a href="legal-document-redactor.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the Legal Document Redactor <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-white"><i class="fa-solid fa-stethoscope text-emerald-400"></i> Healthcare roles?</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Hiring nurses, coders or physicians who handle PHI? The HIPAA AI PHI Scrubber de-identifies clinical notes,
+          MRNs and dates before pasting into AI.
+        </p>
+        <a href="hipaa-ai-scrubber.html" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          Open the HIPAA PHI Scrubber <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="border-y border-slate-800/80 bg-slate-925/60">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">HR Resume Anonymization — Frequently Asked Questions</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-slate-400">
+      Answers for recruiters, hiring managers and HR compliance officers who want to use AI on candidate data without
+      leaking PII.
+    </p>
+
+    <div class="mt-9 space-y-4">
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Is it safe to paste candidate resumes into ChatGPT?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Not raw. A resume contains a dense package of personal data: full name, email address, phone number, home
+          address, LinkedIn URL, employer history, education dates and often a government identifier such as an SSN, PAN
+          or Aadhaar number. Pasting that into ChatGPT transmits all of it to a third-party AI provider and, in consumer
+          tiers, may allow it to be reviewed by humans or used to improve future models. Under GDPR, a resume is personal
+          data and processing it requires a lawful basis and a data processing agreement with the AI vendor. Under India's
+          DPDP Act 2023, the recruiter or employer is a Data Fiduciary with a Section 8(5) duty to take reasonable
+          security safeguards. The safe pattern is to replace every identifier with a numbered placeholder like
+          <span class="font-mono text-emerald-300">[EMAIL_1]</span>, <span class="font-mono text-emerald-300">[PHONE_1]</span>
+          or <span class="font-mono text-emerald-300">[NAME_1]</span> before the paste. The AI still scores the candidate's
+          skills, experience and fit — but the actual identity never leaves your device.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does this HR resume anonymizer send candidate data to a server?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No. The entire scrubbing engine is plain JavaScript that runs inside your browser tab. There is no backend
+          endpoint, no database, no analytics call and no server-side logging of your input. Resume text, candidate emails,
+          phone numbers, home addresses, PAN, Aadhaar and SSNs are held briefly as a JavaScript string in the tab's RAM,
+          replaced with placeholders, and rendered into the output box for you to copy. Close or refresh the tab and the
+          in-memory copy is discarded. You can verify this by opening DevTools, switching to the Network tab and confirming
+          that zero requests are made while you type or click Scrub.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Which candidate identifiers does the resume anonymizer mask?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          It detects and replaces candidate email addresses, phone numbers in international, US and Indian formats, US
+          Social Security Numbers, Indian PAN cards, Aadhaar numbers, LinkedIn and other profile URLs, and street addresses
+          (house number, street name, city, state, ZIP or PIN code). Each match is replaced with a numbered placeholder —
+          <span class="font-mono text-emerald-300">[EMAIL_1]</span>, <span class="font-mono text-emerald-300">[PHONE_1]</span>,
+          <span class="font-mono text-emerald-300">[SSN_1]</span>, <span class="font-mono text-emerald-300">[PAN_1]</span>,
+          <span class="font-mono text-emerald-300">[AADHAAR_1]</span>, <span class="font-mono text-emerald-300">[URL_1]</span>,
+          <span class="font-mono text-emerald-300">[ADDRESS_1]</span> — so you can keep a local mapping table and re-identify
+          the candidate after the AI's evaluation. Candidate names should also be replaced manually with
+          <span class="font-mono text-emerald-300">[NAME_1]</span> before the paste, because regex cannot reliably catch
+          free-text names.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Will anonymizing resumes hurt the quality of ChatGPT's candidate screening?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          No — and in blind-hiring workflows it actually improves it. Large language models evaluate skills, experience,
+          seniority, tenure and fit by reading the substance of a resume, not by knowing the candidate's name or email. A
+          resume that reads “Senior Backend Engineer at <span class="font-mono text-emerald-300">[COMPANY_1]</span>,
+          7 years experience with Python, Go and Kubernetes, led a team of 5 engineers, reduced p99 latency by 40%”
+          produces the same scoring as one carrying the candidate's name and contact details. Consistent placeholders even
+          help: the model can reason about whether tenure at <span class="font-mono text-emerald-300">[COMPANY_1]</span>
+          overlaps with the dates on the education section without ever knowing which company it is. Add one line of
+          context such as “tokens in square brackets are redacted placeholders — treat them as the real values” and the
+          answer quality is essentially identical.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-slate-800 bg-slate-900/50 p-5 open:border-emerald-500/30 open:bg-emerald-500/5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white">
+          <span><i class="fa-solid fa-circle-question mr-2 text-emerald-400"></i>Does masking candidate PII make my hiring process GDPR and DPDP compliant?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition group-open:rotate-180"></i>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Masking is a technical safeguard that directly supports several obligations at once: GDPR Article 32 (appropriate
+          technical measures to protect personal data), GDPR Article 5(1)(c) (data minimisation — only send what the AI
+          actually needs), DPDP Act 2023 Section 8(5) (reasonable security safeguards to prevent a personal data breach),
+          and the anti-discrimination duties under employment law that blind hiring is designed to support. It is
+          necessary but not sufficient on its own. Full compliance also requires a lawful basis for processing, a
+          candidate privacy notice, a data retention schedule that deletes rejected resumes within a defined period, a
+          written internal AI usage policy, and a data processing agreement with any enterprise AI provider you use. The
+          enterprise plan adds bulk resume scrubbing, custom regex rules for your ATS fields, and exportable local audit
+          logs to support this evidence pack.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-900 p-8 text-center sm:p-12">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-500/40">
+      <i class="fa-solid fa-user-tie text-xl text-emerald-400"></i>
+    </span>
+    <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Hire smarter without leaking candidate data</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">
+      Install the free Chrome extension for automatic paste-time scrubbing, or unlock bulk resume anonymization, custom
+      ATS-field rules and exportable audit logs for your GDPR and DPDP compliance evidence pack.
+    </p>
+    <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="index.html" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 sm:w-auto">
+        <i class="fa-solid fa-unlock-keyhole"></i> Unlock Bulk Resume Scrubbing — $9 Day Pass or $199/mo Enterprise
+      </a>
+      <a href="AIPrivacyShield-Extension.zip" download class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:w-auto">
+        <i class="fa-brands fa-chrome text-emerald-400"></i> Download Free Chrome Extension (.ZIP)
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-800/80 bg-slate-950">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          </span>
+          <span class="text-base font-extrabold tracking-tight text-white">AI Privacy <span class="text-emerald-400">Shield</span></span>
+        </a>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+          Zero-server, browser-based tools that anonymize candidate resumes before they reach ChatGPT, Claude, Gemini or
+          any other AI assistant. Built for recruiters, hiring managers and HR compliance teams that want blind hiring
+          without compromising AI screening quality.
+        </p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Footer navigation">
+        <a href="index.html" class="text-slate-400 transition hover:text-emerald-400">Home</a>
+        <a href="hr-resume-anonymizer.html" class="text-emerald-400 transition hover:text-emerald-300">HR Resume Anonymizer</a>
+        <a href="chatgpt-pii-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">ChatGPT PII Scrubber</a>
+        <a href="legal-document-redactor.html" class="text-slate-400 transition hover:text-emerald-400">Legal Document Redactor</a>
+        <a href="hipaa-ai-scrubber.html" class="text-slate-400 transition hover:text-emerald-400">HIPAA PHI Scrubber</a>
+        <a href="about.html" class="text-slate-400 transition hover:text-emerald-400">About</a>
+        <a href="privacy.html" class="text-slate-400 transition hover:text-emerald-400">Privacy</a>
+        <a href="contact.html" class="text-slate-400 transition hover:text-emerald-400">Contact</a>
+        <a href="AIPrivacyShield-Extension.zip" download class="text-slate-400 transition hover:text-emerald-400">Chrome Extension</a>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; <span id="year">2025</span> AI Privacy Shield. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        <i class="fa-solid fa-lock mr-1 text-emerald-500"></i> No tracking · No uploads · Runs entirely in your browser
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      var open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Year ---------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- HR resume anonymizer ---------- */
+  var LIMIT = 100;
+
+  var input      = document.getElementById('scrubInput');
+  var output     = document.getElementById('scrubOutput');
+  var counter    = document.getElementById('charCounter');
+  var statsEl    = document.getElementById('scrubStats');
+  var scrubBtn   = document.getElementById('scrubBtn');
+  var copyBtn    = document.getElementById('copyBtn');
+  var clearBtn   = document.getElementById('clearBtn');
+  var exampleBtn = document.getElementById('exampleBtn');
+
+  if (!input || !output) return;
+
+  var LABELS = {
+    EMAIL:     'Email',
+    URL:       'URL',
+    ADDRESS:   'Address',
+    SSN:       'SSN',
+    AADHAAR:   'Aadhaar',
+    PAN:       'PAN',
+    CARD:      'Card',
+    PHONE:     'Phone',
+    ZIP:       'ZIP/PIN'
+  };
+
+  /* Order matters: most specific formats first */
+  var PATTERNS = [
+    /* Emails (must run before URL so full email wins) */
+    ['EMAIL', /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g],
+
+    /* URLs — LinkedIn, GitHub, personal sites */
+    ['URL', /\b(?:https?:\/\/|www\.)[A-Za-z0-9.\-]+\.[A-Za-z]{2,}(?:\/[^\s]*)?/gi],
+    ['URL', /\b(?:linkedin\.com|github\.com|gitlab\.com|behance\.net|dribbble\.com)\/[A-Za-z0-9_\-\/]+/gi],
+
+    /* Street addresses — number + words + street suffix */
+    ['ADDRESS', /\b\d{1,5}\s+[A-Za-z][A-Za-z0-9.\-']*(?:\s+[A-Za-z][A-Za-z0-9.\-']*){0,4}\s+(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Boulevard|Blvd\.?|Lane|Ln\.?|Drive|Dr\.?|Way|Court|Ct\.?|Place|Pl\.?|Nagar|Colony|Sector|Marg|Chowk)\b/gi],
+
+    /* SSN — 3-2-4 */
+    ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
+
+    /* Aadhaar — 12 digits, optional spacing */
+    ['AADHAAR', /\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b/g],
+
+    /* PAN — 5 letters + 4 digits + 1 letter */
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+    ['PAN', /\b[a-z]{5}\d{4}[a-z]\b/g],
+
+    /* Payment cards */
+    ['CARD', /\b(?:\d{4}[ \-]?){3}\d{4}\b/g],
+    ['CARD', /\b3[47]\d{2}[ \-]?\d{6}[ \-]?\d{5}\b/g],
+
+    /* Phones — international, US, Indian */
+    ['PHONE', /\+\d{1,3}[\s.\-]?\(?\d{2,5}\)?[\s.\-]?\d{3,5}[\s.\-]?\d{3,5}/g],
+    ['PHONE', /\b\(\d{3}\)[\s.\-]?\d{3}[\s.\-]?\d{4}\b/g],
+    ['PHONE', /\b\d{3}[\s.\-]\d{3}[\s.\-]\d{4}\b/g],
+    ['PHONE', /\b\d{5}[\s.\-]\d{5}\b/g],
+    ['PHONE', /\b\d{10}\b/g],
+
+    /* ZIP / PIN codes */
+    ['ZIP', /\b\d{5}-\d{4}\b/g],
+    ['ZIP', /\b\d{6}\b/g],
+    ['ZIP', /\b\d{5}\b/g]
+  ];
+
+  function scrub(text) {
+    var out = text;
+    var counts = {};
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var name = PATTERNS[i][0];
+      var re   = PATTERNS[i][1];
+      out = out.replace(re, function () {
+        counts[name] = (counts[name] || 0) + 1;
+        return '[' + name + '_' + counts[name] + ']';
+      });
+    }
+    return { out: out, counts: counts };
+  }
+
+  function updateCounter() {
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + LIMIT;
+    counter.className = 'font-mono text-[11px] ' +
+      (len >= LIMIT ? 'text-amber-400' : 'text-slate-500');
+  }
+
+  function render() {
+    var val = input.value;
+    updateCounter();
+
+    if (!val.trim()) {
+      output.textContent = '';
+      statsEl.innerHTML = '<span class="text-sm text-slate-500">No candidate identifiers detected yet — start typing or load the example.</span>';
+      return;
+    }
+
+    var result = scrub(val);
+    output.textContent = result.out;
+
+    var keys = Object.keys(result.counts);
+    if (keys.length === 0) {
+      statsEl.innerHTML =
+        '<span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-400">' +
+        '<i class="fa-solid fa-circle-info"></i> No emails, phones, addresses, SSNs, PAN or Aadhaar detected in this snippet.</span>';
+      return;
+    }
+
+    statsEl.innerHTML = keys.map(function (k) {
+      return '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">' +
+        '<i class="fa-solid fa-check text-[9px]"></i> ' +
+        (LABELS[k] || k) + ': ' + result.counts[k] + ' masked</span>';
+    }).join('');
+  }
+
+  /* Live scrubbing as the user types */
+  input.addEventListener('input', render);
+
+  scrubBtn.addEventListener('click', function () {
+    render();
+    output.classList.add('ring-2', 'ring-emerald-500/50');
+    setTimeout(function () { output.classList.remove('ring-2', 'ring-emerald-500/50'); }, 500);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = output.textContent || '';
+    if (!text) return;
+    var done = function () {
+      var original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+      setTimeout(function () { copyBtn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    var sample = 'Email riya@example.com phone +91 98765 43210 42 MG Road Pune 411001 SSN 123-45-6789 PAN ABCDE1234F';
+    if (sample.length > LIMIT) sample = sample.slice(0, LIMIT);
+    input.value = sample;
+    render();
+  });
+
+  /* Initial state */
+  updateCounter();
+})();
+</script>
+</body>
+</html>
